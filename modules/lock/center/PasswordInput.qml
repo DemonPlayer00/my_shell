@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import M3Shapes
 import Caelestia.Config
@@ -33,6 +34,12 @@ StyledRect {
     Keys.onPressed: event => {
         if (root.lock.unlocking)
             return;
+
+        if (event.key === Qt.Key_Escape) {
+            Quickshell.execDetached(["sh", "-c", "sleep 0.3; hyprctl dispatch 'hl.dsp.dpms(\"off\")'"]);
+            event.accepted = true;
+            return;
+        }
 
         if (event.key === Qt.Key_Enter || event.key === Qt.Key_Return)
             inputField.placeholder.animate = false;
