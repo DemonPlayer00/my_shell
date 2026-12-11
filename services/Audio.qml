@@ -208,23 +208,15 @@ Singleton {
             }
         }
 
-        if (root.autoSwitchReady) {
-            for (const node of newSinks) {
-                if (!(node.id in root.knownSinkIds) && root.shouldAutoSwitchSink(node))
-                    root.setAudioSink(node);
-            }
-            for (const node of newSources) {
-                if (!(node.id in root.knownSourceIds) && root.shouldAutoSwitchSource(node))
-                    root.setAudioSource(node);
-            }
-        }
-
         const sinkIds = {};
         for (const node of newSinks)
             sinkIds[String(node.id)] = true;
         const sourceIds = {};
         for (const node of newSources)
             sourceIds[String(node.id)] = true;
+
+        const sinksChanged = !root.sameNodeIds(root.knownSinkIds, sinkIds);
+        const sourcesChanged = !root.sameNodeIds(root.knownSourceIds, sourceIds);
         root.knownSinkIds = sinkIds;
         root.knownSourceIds = sourceIds;
 
@@ -233,28 +225,93 @@ Singleton {
         root.streams = newStreams;
 
         // Device enumeration is asynchronous during shell startup. Wait until
-        // the node set has been stable for a moment before treating a node as
-        // a real hotplug, otherwise startup can steal the user's default sink.
-        if (!root.autoSwitchReady)
+        // the node set has been stable for a moment before applying the policy,
+        // otherwise startup can steal the user's default sink.
+        if (!root.autoSwitchReady) {
             autoSwitchSettle.restart();
+            return;
+        }
+
+        if (sinksChanged || sourcesChanged)
+            root.applyPreferredAudioDevices();
     }
 
-    function shouldAutoSwitchSink(node: PwNode): bool {
-        const name = node?.name ?? "";
-        // Virtual/combined outputs must never steal the default from a real device.
+    function sameNodeIds(a, b): bool {
+        const ak = Object.keys(a);
+        const bk = Object.keys(b);
+        if (ak.length !== bk.length)
+            return false;
+        for (const key of ak) {
+            if (!(key in b))
+                return false;
+        }
+        return true;
+    }
+
+    function nodeName(node: PwNode): string {
+        return String(node?.name ?? "").toLowerCase();
+    }
+
+    function isExternalAudio(node: PwNode): bool {
+        const name = root.nodeName(node);
+        // USB DACs/headsets and Bluetooth audio are external sound cards.
+        // Internal HDA/PCI devices are the fallback.
+        return name.includes("usb-") || name.includes("bluez_") || name.includes("bluetooth");
+    }
+
+    function isPhysicalSink(node: PwNode): bool {
+        const name = root.nodeName(node);
         return node?.isSink
             && name !== "virtual_combine_all_sinks"
             && !name.startsWith("auto_null")
             && !name.startsWith("dummy");
     }
 
-    function shouldAutoSwitchSource(node: PwNode): bool {
-        const name = node?.name ?? "";
-        // Monitor sources belong to sinks and are not real input devices.
+    function isPhysicalSource(node: PwNode): bool {
+        const name = root.nodeName(node);
         return node?.audio && !node.isSink
             && !name.includes(".monitor")
             && !name.startsWith("auto_null")
             && !name.startsWith("dummy");
+    }
+
+    function sinkRank(node: PwNode): int {
+        if (!root.isPhysicalSink(node))
+            return 99;
+        if (root.isExternalAudio(node))
+            return 0;
+        return root.nodeName(node).includes("analog") ? 1 : 2;
+    }
+
+    function sourceRank(node: PwNode): int {
+        if (!root.isPhysicalSource(node))
+            return 99;
+        if (root.isExternalAudio(node))
+            return 0;
+        return root.nodeName(node).includes("analog") ? 1 : 2;
+    }
+
+    function bestNode(nodes, rank): PwNode {
+        let best = null;
+        let bestRank = 99;
+        for (const node of nodes) {
+            const value = rank(node);
+            if (value < bestRank) {
+                best = node;
+                bestRank = value;
+            }
+        }
+        return best;
+    }
+
+    function applyPreferredAudioDevices(): void {
+        const preferredSink = root.bestNode(root.sinks, root.sinkRank);
+        if (preferredSink && preferredSink.id !== root.sink?.id)
+            root.setAudioSink(preferredSink);
+
+        const preferredSource = root.bestNode(root.sources, root.sourceRank);
+        if (preferredSource && preferredSource.id !== root.source?.id)
+            root.setAudioSource(preferredSource);
     }
 
     onSinkChanged: {
@@ -315,6 +372,7 @@ Singleton {
             root.knownSinkIds = sinkIds;
             root.knownSourceIds = sourceIds;
             root.autoSwitchReady = true;
+            root.applyPreferredAudioDevices();
         }
     }
 
