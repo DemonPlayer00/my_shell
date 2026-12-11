@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Effects
+import Quickshell
 import Quickshell.Wayland
 import Quickshell.Io
 import Caelestia.Config
@@ -25,9 +26,9 @@ WlSessionLockSurface {
     color: "transparent"
 
     // VT switches can leave the session-lock surface without a new frame
-    // request. Listen for logind's Session.ActiveChanged and request exactly
-    // one frame when this session becomes active again, so an idle lock screen
-    // does not repaint identical content in the background.
+    // request. Listen for logind's Session.ActiveChanged and wake the surface
+    // when this session becomes active again. Input that changes the password
+    // buffer also wakes it, so idle lock screens stay fully event-driven.
     property bool sawSessionActiveChange: false
 
     Process {
@@ -47,22 +48,63 @@ WlSessionLockSurface {
                     return;
 
                 root.sawSessionActiveChange = false;
-                if (value === "boolean true") {
-                    const win = root.contentItem.window;
-                    if (win)
-                        win.requestUpdate();
-                }
+                if (value === "boolean true")
+                    root.wakeLockSurface();
             }
         }
     }
 
     Connections {
+        target: root.pam
+
+        function onBufferChanged(): void {
+            root.wakeLockSurface();
+        }
+    }
+
+    Connections {
         function onUnlock(): void {
+            root.requestFrameBurst();
             unlockAnim.start();
         }
 
         target: root.lock
     }
+
+    // A keypress/character change can arrive while the compositor is not
+    // driving frames after a VT switch. Request a short burst only when the
+    // lock UI actually changes, then return to an idle, event-free surface.
+    property int frameBurstTicks: 0
+
+    function requestFrameBurst(): void {
+        frameBurstTicks = 45;
+        frameBurst.restart();
+    }
+    // A pointer event is what actually restarts Qt Quick frame scheduling
+    // after a VT switch. Nudge the cursor by one pixel and put it back; only a
+    // session activation or password-buffer change triggers this, so an idle
+    // lock screen never repaints.
+    function wakeLockSurface(): void {
+        Quickshell.execDetached(["sh", "-c", "p=$(hyprctl cursorpos 2>/dev/null) || exit 0; x=${p%,*}; y=${p#*,}; [ -n \"$x\" ] && [ -n \"$y\" ] || exit 0; hyprctl dispatch \"hl.dsp.cursor.move({ x = $((x+1)), y = $y })\" >/dev/null 2>&1; hyprctl dispatch \"hl.dsp.cursor.move({ x = $x, y = $y })\" >/dev/null 2>&1"]);
+        root.requestFrameBurst();
+    }
+
+
+    Timer {
+        id: frameBurst
+
+        interval: 16
+        repeat: true
+        running: false
+        onTriggered: {
+            const win = root.contentItem.window;
+            if (win)
+                win.requestUpdate();
+            if (--root.frameBurstTicks <= 0)
+                stop();
+        }
+    }
+
 
     SequentialAnimation {
         id: unlockAnim
