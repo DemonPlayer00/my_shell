@@ -12,21 +12,30 @@ Slider {
     property real oldValue
     property bool initialized
 
-    orientation: Qt.Vertical
-
-    background: StyledRect {
-        color: Colours.layer(Colours.palette.m3surfaceContainer, 2)
-        radius: Tokens.rounding.full
+    background: Item {
+        implicitWidth: root.width
+        implicitHeight: root.height
 
         StyledRect {
-            anchors.left: parent.left
-            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
 
-            y: root.handle.y
-            implicitHeight: parent.height - y
+            x: 0
+            width: parent.width
+            implicitHeight: root.height
 
-            color: Colours.palette.m3secondary
-            radius: parent.radius
+            color: Colours.layer(Colours.palette.m3surfaceContainer, 2)
+            radius: Tokens.rounding.full
+
+            StyledRect {
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+
+                width: Math.max(0, Math.min(parent.width, root.handle.x + root.handle.width))
+                implicitHeight: parent.height
+
+                color: Colours.palette.m3secondary
+                radius: parent.radius
+            }
         }
     }
 
@@ -35,9 +44,10 @@ Slider {
 
         property alias moving: icon.moving
 
-        y: root.visualPosition * (root.availableHeight - height)
-        implicitWidth: root.width
-        implicitHeight: root.width
+        x: root.visualPosition * (root.availableWidth - width)
+        y: (root.height - height) / 2
+        implicitWidth: root.height
+        implicitHeight: root.height
 
         Elevation {
             anchors.fill: parent
