@@ -17,6 +17,7 @@ StyledRect {
     required property color accent
     required property real usage
     required property real temperature
+    property bool cold: false
 
     color: Colours.tPalette.m3surfaceContainer
     radius: Tokens.rounding.extraLarge
@@ -36,7 +37,7 @@ StyledRect {
         spacing: Tokens.spacing.extraSmall
         strokeWidth: Tokens.padding.extraSmall
         implicitSize: Math.max(icon.implicitWidth, icon.implicitHeight) + Tokens.padding.medium * 2
-        value: root.usage
+        value: root.cold ? 0 : root.usage
 
         Behavior on clampedVal {
             Anim {}
@@ -95,13 +96,13 @@ StyledRect {
             }
 
             StyledText {
-                text: Units.formatSensorTemp(root.temperature)
+                text: root.cold ? "—" : Units.formatSensorTemp(root.temperature)
                 font: Tokens.font.body.builders.medium.build()
             }
         }
 
         StyledProgressBar {
-            value: root.temperature / 100
+            value: root.cold ? 0 : root.temperature / 100
             implicitHeight: Tokens.padding.small
             fgColour: root.accent
             indeterminate: isNaN(root.usage) || isNaN(root.temperature)
@@ -143,7 +144,7 @@ StyledRect {
 
         StyledText {
             anchors.centerIn: parent
-            text: isNaN(root.usage) ? "..." : Strings.percentOne(root.usage)
+            text: root.cold ? "cold" : (isNaN(root.usage) ? "..." : Strings.percentOne(root.usage))
             color: root.accent
             font: Tokens.font.headline.builders.small.width(50).build()
         }
