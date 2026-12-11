@@ -66,17 +66,48 @@ Singleton {
 
     onVolumeChanged: playFeedback(sink)
 
-    function setVolume(newVolume: real): void {
-        if (sink?.ready && sink?.audio) {
-            const target = Math.max(0, Math.min(GlobalConfig.services.maxVolume, newVolume));
-            const targetRounded = Math.round(target * 100);
-            const currentRounded = Math.round((sink.audio.volume ?? 0) * 100);
-            const wasMuted = sink.audio.muted;
+    function setNodeVolume(node: PwNode, newVolume: real, feedback = false): void {
+        if (!node?.ready || !node.audio)
+            return;
 
-            sink.audio.muted = false;
-            sink.audio.volume = target;
+        node.audio.muted = false;
+        node.audio.volume = Math.max(0, Math.min(GlobalConfig.services.maxVolume, newVolume));
 
+        // Feedback always comes out of an output device: microphones/other
+        // sources use the default sink; per-device sinks play on themselves,
+        // while the default sink is already covered by onVolumeChanged.
+        if (feedback) {
+            if (!node.isSink)
+                playFeedback(sink);
+            else if (node !== sink)
+                playFeedback(node);
         }
+    }
+
+    function setNodeMuted(node: PwNode, muted: bool): void {
+        if (!node?.ready || !node.audio || node.audio.muted === muted)
+            return;
+
+        // Only output devices play the mute feedback; microphone mute toggles
+        // stay silent.
+        if (muted) {
+            if (node.isSink)
+                playFeedback(sink);
+            node.audio.muted = true;
+        } else {
+            node.audio.muted = false;
+            if (node.isSink)
+                playFeedback(node);
+        }
+    }
+
+    function toggleNodeMuted(node: PwNode): void {
+        if (node?.ready && node.audio)
+            setNodeMuted(node, !node.audio.muted);
+    }
+
+    function setVolume(newVolume: real): void {
+        setNodeVolume(sink, newVolume);
     }
 
     function incrementVolume(amount: real): void {
@@ -88,17 +119,11 @@ Singleton {
     }
 
     function setSourceVolume(newVolume: real): void {
-        if (source?.ready && source?.audio) {
-            source.audio.muted = false;
-            source.audio.volume = Math.max(0, Math.min(GlobalConfig.services.maxVolume, newVolume));
-        }
+        setNodeVolume(source, newVolume);
     }
 
     function setSourceVolumeFor(node: PwNode, newVolume: real): void {
-        if (node?.ready && node.audio) {
-            node.audio.muted = false;
-            node.audio.volume = Math.max(0, Math.min(GlobalConfig.services.maxVolume, newVolume));
-        }
+        setNodeVolume(node, newVolume);
     }
 
     function incrementSourceVolume(amount: real): void {
@@ -127,18 +152,7 @@ Singleton {
     }
 
     function setSinkVolume(node: PwNode, newVolume: real): void {
-        if (node?.ready && node.audio) {
-            const target = Math.max(0, Math.min(GlobalConfig.services.maxVolume, newVolume));
-            const targetRounded = Math.round(target * 100);
-            const currentRounded = Math.round((node.audio.volume ?? 0) * 100);
-            const wasMuted = node.audio.muted;
-
-            node.audio.muted = false;
-            node.audio.volume = target;
-
-            if (wasMuted || currentRounded !== targetRounded)
-                playFeedback(node);
-        }
+        setNodeVolume(node, newVolume, true);
     }
 
     function setSinkMuted(node: PwNode, muted: bool): void {
@@ -277,6 +291,14 @@ Singleton {
     IpcHandler {
         function cycleOutput(): void {
             root.cycleNextAudioOutput();
+        }
+
+        function toggleMute(): void {
+            root.toggleNodeMuted(root.sink);
+        }
+
+        function toggleSourceMute(): void {
+            root.toggleNodeMuted(root.source);
         }
 
         target: "audio"
