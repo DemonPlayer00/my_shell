@@ -227,11 +227,16 @@ Singleton {
             sourceIds[String(node.id)] = true;
         root.knownSinkIds = sinkIds;
         root.knownSourceIds = sourceIds;
-        root.autoSwitchReady = true;
 
         root.sinks = newSinks;
         root.sources = newSources;
         root.streams = newStreams;
+
+        // Device enumeration is asynchronous during shell startup. Wait until
+        // the node set has been stable for a moment before treating a node as
+        // a real hotplug, otherwise startup can steal the user's default sink.
+        if (!root.autoSwitchReady)
+            autoSwitchSettle.restart();
     }
 
     function shouldAutoSwitchSink(node: PwNode): bool {
@@ -291,6 +296,26 @@ Singleton {
         }
 
         target: Pipewire.nodes
+    }
+
+    Timer {
+        id: autoSwitchSettle
+
+        interval: 4000
+        repeat: false
+        onTriggered: {
+            // Baseline every device present at the end of startup; only later
+            // hotplug events switch the default.
+            const sinkIds = {};
+            for (const node of root.sinks)
+                sinkIds[String(node.id)] = true;
+            const sourceIds = {};
+            for (const node of root.sources)
+                sourceIds[String(node.id)] = true;
+            root.knownSinkIds = sinkIds;
+            root.knownSourceIds = sourceIds;
+            root.autoSwitchReady = true;
+        }
     }
 
     // Always track the current defaults so volume/mute bind even if the lists
