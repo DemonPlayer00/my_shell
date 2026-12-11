@@ -12,7 +12,10 @@ import qs.services
 Item {
     id: root
 
-    readonly property bool gpuCold: gpuPower.cold
+    // "cold" only describes a suspended NVIDIA device. When the selected GPU is
+    // generic (for example the AMD iGPU), an idle/suspended NVIDIA GPU must not
+    // hide the active GPU's usage.
+    readonly property bool gpuCold: gpuPower.cold && Gpu.type === GpuType.Nvidia
 
     QtObject {
         id: gpuPower
@@ -29,7 +32,7 @@ Item {
     Process {
         id: gpuPathProc
 
-        running: true
+        running: Gpu.type === GpuType.Nvidia
         command: ["sh", "-c", `for d in /sys/bus/pci/devices/*; do
             [ "$(cat "$d/vendor" 2>/dev/null)" = 0x10de ] || continue
             case "$(cat "$d/class" 2>/dev/null)" in
@@ -45,7 +48,7 @@ Item {
     Loader {
         id: gpuStatusLoader
 
-        active: gpuPower.statusPath !== ""
+        active: Gpu.type === GpuType.Nvidia && gpuPower.statusPath !== ""
         sourceComponent: FileView {
             path: gpuPower.statusPath
             preload: true
