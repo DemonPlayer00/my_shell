@@ -18,8 +18,21 @@ Item {
 
     readonly property int padding: Tokens.padding.large
     readonly property int rounding: Tokens.rounding.extraLarge
+    readonly property real actionsWidth: Tokens.sizes.launcher.itemWidth * 0.55
 
-    implicitWidth: listWrapper.width + padding * 2
+    property var actionEntry: null
+    readonly property bool actionsOpen: actionEntry !== null
+    property real listShift: actionsOpen ? -(actionsWidth + Tokens.spacing.large) / 2 : 0
+
+    implicitWidth: listWrapper.width + padding * 2 + (actionsOpen ? actionsWidth + Tokens.spacing.large : 0)
+
+    Behavior on implicitWidth {
+        Anim {}
+    }
+
+    Behavior on listShift {
+        Anim {}
+    }
     implicitHeight: search.height + listWrapper.height + padding + search.anchors.bottomMargin
 
     Item {
@@ -29,6 +42,7 @@ Item {
         implicitHeight: list.height + root.padding
 
         anchors.horizontalCenter: parent.horizontalCenter
+        anchors.horizontalCenterOffset: root.listShift
         anchors.bottom: search.top
         anchors.bottomMargin: root.padding
 
@@ -42,6 +56,65 @@ Item {
             search: search
             padding: root.padding
             rounding: root.rounding
+
+            onActionsRequested: entry => {
+                root.actionEntry = entry;
+                actionsPanel.currentIndex = 0;
+            }
+        }
+    }
+
+    ActionsPanel {
+        id: actionsPanel
+
+        width: root.actionsOpen ? root.actionsWidth : 0
+        entry: root.actionEntry
+        anchors.left: listWrapper.right
+        anchors.leftMargin: Tokens.spacing.large
+        anchors.top: listWrapper.top
+        anchors.topMargin: root.padding
+        height: listWrapper.height - root.padding
+        opacity: root.actionsOpen ? 1 : 0
+        visible: opacity > 0.01
+
+        transform: [
+            Translate {
+                x: root.actionsOpen ? 0 : -Tokens.spacing.large
+
+                Behavior on x {
+                    Anim {
+                        type: Anim.DefaultEffects
+                    }
+                }
+            },
+            Scale {
+                origin.x: 0
+                origin.y: 0
+                xScale: root.actionsOpen ? 1 : 0.96
+                yScale: root.actionsOpen ? 1 : 0.96
+
+                Behavior on xScale {
+                    Anim {}
+                }
+                Behavior on yScale {
+                    Anim {}
+                }
+            }
+        ]
+
+        Behavior on width {
+            Anim {}
+        }
+
+        Behavior on opacity {
+            Anim {
+                type: Anim.DefaultEffects
+            }
+        }
+
+        onActionTriggered: {
+            root.actionEntry = null;
+            root.screenState.launcher = false;
         }
     }
 
@@ -59,9 +132,14 @@ Item {
         topPadding: Math.round((Tokens.padding.medium + Tokens.padding.large) / 2)
         bottomPadding: Math.round((Tokens.padding.medium + Tokens.padding.large) / 2)
 
-        placeholderText: Tr.tr("Type \"%1\" for commands").arg(GlobalConfig.launcher.actionPrefix)
+        placeholderText: Tr.tr("键入“%1”以获取命令").arg(GlobalConfig.launcher.actionPrefix)
 
         onAccepted: {
+            if (root.actionsOpen) {
+                actionsPanel.activate();
+                return;
+            }
+
             const currentItem = list.currentList?.currentItem;
             if (currentItem) {
                 if (list.showWallpapers) {
@@ -81,12 +159,37 @@ Item {
             }
         }
 
-        Keys.onUpPressed: list.currentList?.decrementCurrentIndex()
-        Keys.onDownPressed: list.currentList?.incrementCurrentIndex()
-
-        Keys.onEscapePressed: root.screenState.launcher = false
+        Keys.onUpPressed: {
+            if (root.actionsOpen)
+                actionsPanel.decrement();
+            else
+                list.currentList?.decrementCurrentIndex();
+        }
+        Keys.onDownPressed: {
+            if (root.actionsOpen)
+                actionsPanel.increment();
+            else
+                list.currentList?.incrementCurrentIndex();
+        }
+        Keys.onEscapePressed: {
+            if (root.actionsOpen) {
+                root.actionEntry = null;
+                return;
+            }
+            root.screenState.launcher = false;
+        }
 
         Keys.onPressed: event => {
+            if (event.key === Qt.Key_Alt) {
+                const cur = list.currentList?.currentItem;
+                if (cur && cur.modelData?.actions?.length > 0) {
+                    root.actionEntry = root.actionsOpen ? null : cur.modelData;
+                    actionsPanel.currentIndex = 0;
+                    event.accepted = true;
+                }
+                return;
+            }
+
             if (!GlobalConfig.launcher.vimKeybinds)
                 return;
 
@@ -107,12 +210,23 @@ Item {
             }
         }
 
+        Connections {
+            function onTextChanged(): void {
+                if (root.actionsOpen)
+                    root.actionEntry = null;
+            }
+
+            target: search
+        }
+
         Component.onCompleted: forceActiveFocus()
 
         Connections {
             function onLauncherChanged(): void {
-                if (!root.screenState.launcher)
+                if (!root.screenState.launcher) {
                     search.text = "";
+                    root.actionEntry = null;
+                }
             }
 
             function onSessionChanged(): void {

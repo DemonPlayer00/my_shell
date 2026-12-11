@@ -16,6 +16,8 @@ StyledListView {
     required property SearchBar search
     required property ScreenState screenState
 
+    signal actionsRequested(var entry)
+
     property string displayText
 
     readonly property string requestedState: stateForText(search.text)
@@ -252,6 +254,8 @@ StyledListView {
 
         AppItem {
             screenState: root.screenState
+
+            onActionsRequested: entry => root.actionsRequested(entry)
         }
     }
 

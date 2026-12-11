@@ -19,6 +19,8 @@ Item {
     required property int padding
     required property int rounding
 
+    signal actionsRequested(var entry)
+
     readonly property bool showWallpapers: search.text.startsWith(`${GlobalConfig.launcher.actionPrefix}wallpaper `)
     readonly property var currentList: showWallpapers ? wallpaperList.item : appList.item // Can be either ListView or PathView, so can't type properly
     property string animState: showWallpapers ? "wallpapers" : "apps"
@@ -87,6 +89,8 @@ Item {
 
             search: root.search
             screenState: root.screenState
+
+            onActionsRequested: entry => root.actionsRequested(entry)
         }
     }
 
@@ -134,13 +138,13 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
 
             StyledText {
-                text: root.state === "wallpapers" ? Tr.tr("No wallpapers found") : Tr.tr("No results")
+                text: root.state === "wallpapers" ? Tr.tr("没有找到壁纸") : Tr.tr("没有结果")
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.body.builders.large.weight(Font.Medium).build()
             }
 
             StyledText {
-                text: root.state === "wallpapers" && Wallpapers.list.length === 0 ? Tr.tr("Try putting some wallpapers in %1").arg(Paths.shortenHome(Paths.wallsdir)) : Tr.tr("Try searching for something else")
+                text: root.state === "wallpapers" && Wallpapers.list.length === 0 ? Tr.tr("尝试将一些壁纸放入 %1").arg(Paths.shortenHome(Paths.wallsdir)) : Tr.tr("尝试搜索其他内容")
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.body.medium
             }

@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Widgets
 import Caelestia.Config
 import qs.components
+import qs.components.controls
 import qs.services
 import qs.utils
 import qs.modules.launcher.services
@@ -13,6 +14,8 @@ Item {
     required property DesktopEntry modelData
     required property ScreenState screenState
 
+    signal actionsRequested(var entry)
+
     implicitHeight: Tokens.sizes.launcher.itemHeight
 
     anchors.left: parent?.left
@@ -20,7 +23,16 @@ Item {
 
     StateLayer {
         radius: Tokens.rounding.large
-        onClicked: {
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: mouse => {
+            const acts = root.modelData?.actions ?? [];
+
+            if (mouse.button === Qt.RightButton) {
+                if (acts.length > 0)
+                    root.actionsRequested(root.modelData);
+                return;
+            }
+
             Apps.launch(root.modelData);
             root.screenState.launcher = false;
         }

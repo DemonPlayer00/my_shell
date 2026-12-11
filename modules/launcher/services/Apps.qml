@@ -11,13 +11,24 @@ Searcher {
     function launch(entry: DesktopEntry): void {
         appDb.incrementFrequency(entry.id);
 
+        // 启动器进程可能被从没有 DISPLAY 的环境重启（例如 tty / 裸环境），
+        // 这里给启动的应用补上 XWayland 显示，避免 Steam 等 X11 程序直接退出。
+        const env = {};
+        if (!Quickshell.env("DISPLAY"))
+            env.DISPLAY = ":0";
+
         if (entry.runInTerminal)
             Quickshell.execDetached({
                 command: [...GlobalConfig.general.apps.terminal, `${Quickshell.shellDir}/assets/wrap_term_launch.sh`, ...entry.command],
-                workingDirectory: entry.workingDirectory
+                workingDirectory: entry.workingDirectory,
+                environment: env
             });
         else
-            entry.execute();
+            Quickshell.execDetached({
+                command: entry.command,
+                workingDirectory: entry.workingDirectory,
+                environment: env
+            });
     }
 
     function search(search: string): var {
@@ -45,8 +56,8 @@ Searcher {
             keys = ["keywords", "name"];
             weights = [0.9, 0.1];
         } else {
-            keys = ["name"];
-            weights = [1];
+            keys = ["name", "id", "execString"];
+            weights = [0.6, 0.25, 0.15];
 
             if (!search.startsWith(`${prefix}t `))
                 return query(search).map(e => e.entry);
