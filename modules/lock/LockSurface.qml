@@ -2,9 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Effects
-import Quickshell
 import Quickshell.Wayland
-import Quickshell.Io
 import Caelestia.Config
 import qs.components
 import qs.components.images
@@ -25,74 +23,13 @@ WlSessionLockSurface {
 
     color: "transparent"
 
-    // VT switches can leave the session-lock surface without a new frame
-    // request. Listen for logind's Session.ActiveChanged and wake the surface
-    // when this session becomes active again. Input that changes the password
-    // buffer also wakes it, so idle lock screens stay fully event-driven.
-    property bool sawSessionActiveChange: false
-
-    Process {
-        id: sessionActiveMonitor
-
-        running: root.lock.locked
-        command: ["dbus-monitor", "--system", "type='signal',interface='org.freedesktop.login1.Session',member='ActiveChanged'"]
-
-        stdout: SplitParser {
-            onRead: line => {
-                if (line.includes("member=ActiveChanged")) {
-                    root.sawSessionActiveChange = true;
-                    return;
-                }
-                const value = line.trim();
-                if (!root.sawSessionActiveChange || (value !== "boolean true" && value !== "boolean false"))
-                    return;
-
-                root.sawSessionActiveChange = false;
-                if (value === "boolean true")
-                    root.wakeLockSurface();
-            }
-        }
-    }
-
-    property bool monitorAwake: true
-
-    Connections {
-        target: Hypr.focusedMonitor
-
-        function onLastIpcObjectChanged(): void {
-            const awake = !!Hypr.focusedMonitor?.lastIpcObject?.dpmsStatus;
-            if (awake && !root.monitorAwake)
-                root.wakeLockSurface();
-            root.monitorAwake = awake;
-        }
-    }
-
-    Connections {
-        target: root.pam
-
-        function onBufferChanged(): void {
-            root.wakeLockSurface();
-        }
-    }
-
     Connections {
         function onUnlock(): void {
-            root.wakeLockSurface();
             unlockAnim.start();
         }
 
         target: root.lock
     }
-
-    // Ask the compositor to resubmit its current surface set. This is what
-    // actually restarts Qt Quick frame scheduling after a VT switch, without
-    // synthesising pointer input or polling while the lock screen is idle.
-    function wakeLockSurface(): void {
-        Quickshell.execDetached(["hyprctl", "dispatch", "hl.dsp.force_renderer_reload()"]);
-    }
-
-
-
 
     SequentialAnimation {
         id: unlockAnim
