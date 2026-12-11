@@ -8,10 +8,10 @@ ColumnLayout {
     spacing: Tokens.spacing.small
 
     StyledText {
-        text: Hypr.capsLock ? Tr.tr("Caps lock enabled") : Tr.tr("Caps lock disabled")
+        text: Hypr.capsLock ? Tr.tr("大写锁定已启用") : Tr.tr("大写锁定已禁用")
     }
 
     StyledText {
-        text: Hypr.numLock ? Tr.tr("Num lock enabled") : Tr.tr("Num lock disabled")
+        text: Hypr.numLock ? Tr.tr("数字锁定已启用") : Tr.tr("数字锁定已禁用")
     }
 }

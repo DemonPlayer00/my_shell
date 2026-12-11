@@ -8,7 +8,7 @@ import qs.modules.nexus.common
 PageBase {
     id: root
 
-    title: Tr.tr("Active window")
+    title: Tr.tr("活动窗口")
     isSubPage: true
 
     ColumnLayout {
@@ -19,28 +19,28 @@ PageBase {
 
         ToggleRow {
             first: true
-            text: Tr.trCtx("Compact", "taskbar active window layout")
+            text: Tr.trCtx("袖珍的", "taskbar active window layout")
             checked: Config.bar.activeWindow.compact
             onToggled: GlobalConfig.bar.activeWindow.compact = checked
         }
 
         ToggleRow {
-            text: Tr.trCtx("Inverted", "taskbar active window: swap the title and class order")
+            text: Tr.trCtx("倒", "taskbar active window: swap the title and class order")
             checked: Config.bar.activeWindow.inverted
             onToggled: GlobalConfig.bar.activeWindow.inverted = checked
         }
 
         ToggleRow {
-            text: Tr.tr("Show on hover")
-            subtext: Tr.tr("Only show the active window title while hovering")
+            text: Tr.tr("悬停时显示")
+            subtext: Tr.tr("悬停时仅显示活动窗口标题")
             checked: Config.bar.activeWindow.showOnHover
             onToggled: GlobalConfig.bar.activeWindow.showOnHover = checked
         }
 
         ToggleRow {
             last: true
-            text: Tr.tr("Popout on hover")
-            subtext: Tr.tr("Show a window details popout when hovering")
+            text: Tr.tr("悬停时弹出")
+            subtext: Tr.tr("悬停时显示窗口详细信息弹出窗口")
             checked: Config.bar.popouts.activeWindow
             onToggled: GlobalConfig.bar.popouts.activeWindow = checked
         }

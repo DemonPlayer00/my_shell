@@ -207,14 +207,14 @@ Singleton {
         connected = false;
         connectedChanged(); // Force bindings to reeval (mainly for switches)
         if (GlobalConfig.utilities.toasts.vpnChanged)
-            Toaster.toast(Tr.tr("VPN connection failed"), reason, "vpn_key_alert");
+            Toaster.toast(Tr.tr("VPN 连接失败"), reason, "vpn_key_alert");
     }
 
     function reportDisconnectFailure(reason: string): void {
         disconnectPending = false;
         connectedChanged(); // Force bindings to reeval (mainly for switches)
         if (GlobalConfig.utilities.toasts.vpnChanged)
-            Toaster.toast(Tr.tr("VPN disconnection failed"), reason, "vpn_key_alert");
+            Toaster.toast(Tr.tr("VPN 断开失败"), reason, "vpn_key_alert");
     }
 
     function checkStatus(): void {
@@ -287,14 +287,14 @@ Singleton {
                 status.state = "connecting";
             } else if (backendState === "NeedsLogin" || backendState === "NeedsMachineAuth") {
                 status.state = "needs-auth";
-                status.reason = backendState === "NeedsLogin" ? Tr.mark("Login required") : Tr.mark("Machine authorisation required");
+                status.reason = backendState === "NeedsLogin" ? Tr.mark("需要登录") : Tr.mark("需要机器授权");
                 status.authUrl = data.AuthURL || "";
             }
         } catch (e) {
             // JSON parsing failed - treat as disconnected unless it looks like an error
             if (output.includes("error") || output.includes("Error") || output.includes("failed")) {
                 status.state = "disconnected";
-                status.reason = Tr.mark("Tailscale may not be running");
+                status.reason = Tr.mark("Tailscale 可能未运行");
             } else {
                 status.state = "disconnected";
             }
@@ -326,14 +326,14 @@ Singleton {
                 const error = data.management.error;
                 if (error.includes("auth") || error.includes("login")) {
                     status.state = "needs-auth";
-                    status.reason = Tr.mark("Authentication required");
+                    status.reason = Tr.mark("需要身份验证");
                 } else {
                     status.reason = error;
                 }
             }
         } catch (e) {
             status.state = "error";
-            status.reason = Tr.mark("Failed to parse status");
+            status.reason = Tr.mark("无法解析状态");
         }
         return status;
     }
@@ -353,7 +353,7 @@ Singleton {
         // "Status update: Disconnected\nReason: ...".
         if (output.includes("Registration Missing") || output.includes("registration") || output.includes("register") || output.includes("Unable to connect")) {
             status.state = "needs-auth";
-            status.reason = Tr.mark("WARP registration required");
+            status.reason = Tr.mark("需要 WARP 注册");
         } else if (output.includes("Disconnected")) {
             status.state = "disconnected";
         } else if (output.includes("Connecting")) {
@@ -363,7 +363,7 @@ Singleton {
             status.state = "connected";
         } else {
             status.state = "error";
-            status.reason = Tr.mark("Unknown WARP status");
+            status.reason = Tr.mark("未知的 WARP 状态");
         }
         return status;
     }
@@ -407,7 +407,7 @@ Singleton {
         return {
             connected: false,
             state: "needs-auth",
-            reason: Tr.mark("Authentication required"),
+            reason: Tr.mark("需要身份验证"),
             authUrl: authUrl,
             server: ""
         };
@@ -451,19 +451,19 @@ Singleton {
 
         switch (statusObj.state) {
         case "connected":
-            Toaster.toast(Tr.tr("VPN connected"), Tr.tr("Connected to %1").arg(displayName), "vpn_key");
+            Toaster.toast(Tr.tr("VPN 已连接"), Tr.tr("连接到 %1").arg(displayName), "vpn_key");
             break;
         case "disconnected":
-            Toaster.toast(Tr.tr("VPN disconnected"), Tr.tr("Disconnected from %1").arg(displayName), "vpn_key_off");
+            Toaster.toast(Tr.tr("VPN 已断开"), Tr.tr("已与 %1 断开连接").arg(displayName), "vpn_key_off");
             break;
         case "needs-auth":
-            const authMsg = statusObj.reason ? Tr.trMarked(statusObj.reason) : Tr.tr("Authentication required");
-            Toaster.toast(Tr.tr("VPN authentication required"), Tr.trCtx("%1: %2", "vpn name and reason").arg(displayName).arg(authMsg), "vpn_lock");
+            const authMsg = statusObj.reason ? Tr.trMarked(statusObj.reason) : Tr.tr("需要身份验证");
+            Toaster.toast(Tr.tr("需要 VPN 身份验证"), Tr.trCtx("%1: %2", "vpn name and reason").arg(displayName).arg(authMsg), "vpn_lock");
             break;
         case "error":
             if (status.state === "connected" || status.state === "connecting" || status.state === "needs-auth") {
-                const errMsg = statusObj.reason ? Tr.trMarked(statusObj.reason) : Tr.tr("Unknown error");
-                Toaster.toast(Tr.tr("VPN error"), Tr.trCtx("%1: %2", "vpn name and reason").arg(displayName).arg(errMsg), "error");
+                const errMsg = statusObj.reason ? Tr.trMarked(statusObj.reason) : Tr.tr("未知错误");
+                Toaster.toast(Tr.tr("VPN 错误"), Tr.trCtx("%1: %2", "vpn name and reason").arg(displayName).arg(errMsg), "error");
             }
             break;
         }
@@ -554,7 +554,7 @@ Singleton {
         connectCmd: iface => ["pkexec", "wg-quick", "up", iface]
         disconnectCmd: iface => ["pkexec", "wg-quick", "down", iface]
         // TRANSLATORS: %1 = a shell command, leave it untranslated
-        connectHint: error => error.includes("Unknown device type") || error.includes("Protocol not supported") ? Tr.mark("WireGuard module not loaded. Run: %1", ["sudo modprobe wireguard"]) : ""
+        connectHint: error => error.includes("Unknown device type") || error.includes("Protocol not supported") ? Tr.mark("WireGuard 模块未加载。运行：%1", ["sudo modprobe wireguard"]) : ""
     }
 
     Adapter {
@@ -598,7 +598,7 @@ Singleton {
         statusCmd: ["tailscale", "status", "--json"]
         parse: out => root.parseTailscaleStatus(out)
         // TRANSLATORS: %1 = a shell command, leave it untranslated
-        connectHint: error => error.includes("Access denied") || error.includes("checkprefs access denied") ? Tr.mark("Permission denied. Run in terminal: %1", ["sudo tailscale set --operator=$USER"]) : ""
+        connectHint: error => error.includes("Access denied") || error.includes("checkprefs access denied") ? Tr.mark("没有权限。在终端中运行：%1", ["sudo tailscale set --operator=$USER"]) : ""
     }
 
     // ── Generic engine ──────────────────────────────────────────────────────
@@ -640,7 +640,7 @@ Singleton {
                         connected: false,
                         state: "disconnected",
                         // TRANSLATORS: %1 = a shell command, leave it untranslated
-                        reason: Tr.mark("Service not running (run: %1)", [`sudo systemctl start ${root.active.service}`]),
+                        reason: Tr.mark("服务未运行（运行：%1）", [`sudo systemctl start ${root.active.service}`]),
                         authUrl: "",
                         server: ""
                     });
@@ -660,7 +660,7 @@ Singleton {
 
             if (!root.connectExited) {
                 console.warn(lc, `Failed to start connect command '${command.join(" ")}'`);
-                root.reportConnectFailure(Tr.tr("Could not start %1. Is it installed?").arg(root.active.displayName));
+                root.reportConnectFailure(Tr.tr("无法启动 %1。安装了吗？").arg(root.active.displayName));
             }
         }
 
@@ -674,7 +674,7 @@ Singleton {
 
                 if (exitCode !== 0) {
                     console.warn(lc, `Connect command '${command.join(" ")}' failed with exit code`, exitCode);
-                    root.reportConnectFailure(Tr.tr("Could not connect to %1").arg(root.active.displayName));
+                    root.reportConnectFailure(Tr.tr("无法连接到 %1").arg(root.active.displayName));
                     return;
                 }
 
@@ -729,7 +729,7 @@ Singleton {
 
             if (!root.disconnectExited) {
                 console.warn(lc, `Failed to start disconnect command '${command.join(" ")}'`);
-                root.reportDisconnectFailure(Tr.tr("Could not start %1. Is it installed?").arg(root.active.displayName));
+                root.reportDisconnectFailure(Tr.tr("无法启动 %1。安装了吗？").arg(root.active.displayName));
             }
         }
 

@@ -22,7 +22,7 @@ PageBase {
             adapter.discovering = on;
     }
 
-    title: Tr.tr("Pair new device")
+    title: Tr.tr("配对新设备")
     isSubPage: true
 
     Component.onCompleted: setScan(true)
@@ -57,7 +57,7 @@ PageBase {
                 anchors.leftMargin: Tokens.padding.large
                 anchors.verticalCenterOffset: Math.round(fontInfo.pointSize * 0.2)
 
-                text: Tr.tr("Available devices")
+                text: Tr.tr("可用设备")
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.body.small
             }
@@ -71,7 +71,7 @@ PageBase {
             extraHeight: scanIndicator.implicitHeight
             last: true
             placeholderIcon: "bluetooth_searching"
-            placeholderText: Tr.tr("Searching for devices…")
+            placeholderText: Tr.tr("正在搜索设备...")
             list.anchors.top: scanIndicator.bottom
 
             model: ScriptModel {
@@ -140,14 +140,14 @@ PageBase {
 
                         StyledText {
                             Layout.fillWidth: true
-                            text: newDevice.modelData?.name || Tr.tr("Unknown device")
+                            text: newDevice.modelData?.name || Tr.tr("未知设备")
                             font: Tokens.font.body.small
                             elide: Text.ElideRight
                         }
 
                         StyledText {
                             Layout.fillWidth: true
-                            text: newDevice.modelData?.pairing ? Tr.tr("Pairing...") : (newDevice.modelData?.address ?? "")
+                            text: newDevice.modelData?.pairing ? Tr.tr("配对...") : (newDevice.modelData?.address ?? "")
                             color: Colours.palette.m3outline
                             font: Tokens.font.label.small
                             elide: Text.ElideRight

@@ -59,7 +59,7 @@ Item {
                     spacing: Tokens.spacing.small
 
                     StyledText {
-                        text: Tr.tr("Wallpaper missing?")
+                        text: Tr.tr("壁纸不见了？")
                         color: Colours.palette.m3onSurfaceVariant
                         font: Tokens.font.body.builders.large.size(28 * 2).weight(Font.Bold).build()
                     }
@@ -74,8 +74,8 @@ Item {
                         FileDialog {
                             id: dialog
 
-                            title: Tr.tr("Select a wallpaper")
-                            filterLabel: Tr.tr("Image files")
+                            title: Tr.tr("选择壁纸")
+                            filterLabel: Tr.tr("图像文件")
                             filters: Images.validImageExtensions
                             onAccepted: path => Wallpapers.setWallpaper(path)
                         }
@@ -91,7 +91,7 @@ Item {
 
                             anchors.centerIn: parent
 
-                            text: Tr.tr("Set it now!")
+                            text: Tr.tr("现在就设置吧！")
                             color: Colours.palette.m3onPrimary
                             font: Tokens.font.body.large
                         }

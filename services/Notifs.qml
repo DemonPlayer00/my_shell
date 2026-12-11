@@ -43,9 +43,9 @@ Singleton {
             return;
 
         if (dnd)
-            Toaster.toast(Tr.tr("Do not disturb enabled"), Tr.tr("Popup notifications are now disabled"), "do_not_disturb_on");
+            Toaster.toast(Tr.tr("已开启免打扰"), Tr.tr("弹窗通知已关闭"), "do_not_disturb_on");
         else
-            Toaster.toast(Tr.tr("Do not disturb disabled"), Tr.tr("Popup notifications are now enabled"), "do_not_disturb_off");
+            Toaster.toast(Tr.tr("已关闭免打扰"), Tr.tr("弹窗通知已恢复"), "do_not_disturb_off");
     }
 
     onListChanged: {

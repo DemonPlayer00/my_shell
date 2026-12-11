@@ -17,11 +17,11 @@ Column {
 
         let comps = [];
         if (day > 0)
-            comps.push(Tr.trN("%n day", "%n days", day));
+            comps.push(Tr.trN("%n天", "%n天", day));
         if (hr > 0)
-            comps.push(Tr.trN("%n hour", "%n hours", hr));
+            comps.push(Tr.trN("%n 小时", "%n 小时", hr));
         if (min > 0)
-            comps.push(Tr.trN("%n min", "%n mins", min));
+            comps.push(Tr.trN("%n 分钟", "%n 分钟", min));
 
         return comps.join(Tr.trCtx(", ", "duration component separator"));
     }
@@ -29,24 +29,24 @@ Column {
     function powerProfileToString(p: int): string {
         switch (p) {
         case PowerProfile.Balanced:
-            return Tr.trCtx("Balanced", "power profile");
+            return Tr.trCtx("平衡", "power profile");
         case PowerProfile.Performance:
-            return Tr.trCtx("Performance", "power profile");
+            return Tr.trCtx("性能", "power profile");
         case PowerProfile.PowerSaver:
-            return Tr.trCtx("Power saver", "power profile");
+            return Tr.trCtx("节能模式", "power profile");
         default:
-            return Tr.trCtx("Unknown", "power profile");
+            return Tr.trCtx("未知", "power profile");
         }
     }
 
     function perfDegradationToString(p: int): string {
         switch (p) {
         case PerformanceDegradationReason.HighTemperature:
-            return Tr.tr("The device is too hot");
+            return Tr.tr("设备太热");
         case PerformanceDegradationReason.LapDetected:
-            return Tr.tr("The device is on a lap");
+            return Tr.tr("设备放在腿上");
         default:
-            return Tr.tr("Unknown reason");
+            return Tr.tr("原因不明");
         }
     }
 
@@ -54,27 +54,27 @@ Column {
     width: Tokens.sizes.bar.batteryWidth
 
     StyledText {
-        text: UPower.displayDevice.isLaptopBattery ? Tr.trCtx("Remaining: %1%", "battery remaining").arg(Math.round(UPower.displayDevice.percentage * 100)) : Tr.tr("No battery detected")
+        text: UPower.displayDevice.isLaptopBattery ? Tr.trCtx("剩余：%1%", "battery remaining").arg(Math.round(UPower.displayDevice.percentage * 100)) : Tr.tr("未检测到电池")
     }
 
     StyledText {
         text: {
             const dev = UPower.displayDevice;
             if (!dev.isLaptopBattery)
-                return Tr.tr("Power profile: %1").arg(root.powerProfileToString(PowerProfiles.profile));
+                return Tr.tr("电源模式：%1").arg(root.powerProfileToString(PowerProfiles.profile));
 
             if (UPower.onBattery) {
                 const time = root.formatSeconds(dev.timeToEmpty);
                 if (time)
-                    return Tr.tr("Time remaining: %1").arg(time);
-                return Tr.tr("Calculating remaining battery life...");
+                    return Tr.tr("剩余时间：%1").arg(time);
+                return Tr.tr("正在计算剩余续航时间...");
             }
 
             if (dev.timeToFull > 0)
-                return Tr.tr("Time until charged: %1").arg(root.formatSeconds(dev.timeToFull));
+                return Tr.tr("充电时间：%1").arg(root.formatSeconds(dev.timeToFull));
             if (Math.round(dev.percentage * 100) === 100)
-                return Tr.tr("Fully charged!");
-            return Tr.tr("Calculating time until charged...");
+                return Tr.tr("充满电！");
+            return Tr.tr("正在计算充电时间...");
         }
     }
 
@@ -113,7 +113,7 @@ Column {
                     StyledText {
                         anchors.verticalCenter: parent.verticalCenter
                         // TRANSLATORS: charger or thermal warning: the battery cannot draw full power
-                        text: Tr.tr("Performance degraded")
+                        text: Tr.tr("性能下降")
                         color: Colours.palette.m3onError
                         font: Tokens.font.title.small
                     }

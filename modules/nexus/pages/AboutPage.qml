@@ -18,7 +18,7 @@ PageBase {
     property string quickshellVersion
     property string cliVersion
 
-    title: Tr.tr("About")
+    title: Tr.tr("关于")
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -86,50 +86,50 @@ PageBase {
 
         // System
         SectionHeader {
-            text: Tr.tr("System")
+            text: Tr.tr("系统")
         }
 
         InfoRow {
             first: true
-            label: Tr.tr("Hostname")
+            label: Tr.tr("主机名")
             value: SysInfo.hostname
         }
 
         InfoRow {
-            label: Tr.trCtx("Device", "system model name")
+            label: Tr.trCtx("设备", "system model name")
             value: SysInfo.device
         }
 
         InfoRow {
-            label: Tr.tr("Distro")
+            label: Tr.tr("发行版")
             value: SysInfo.osPrettyName || SysInfo.osName
         }
 
         InfoRow {
-            label: Tr.tr("Kernel")
+            label: Tr.tr("核心")
             value: SysInfo.kernel
         }
 
         InfoRow {
             last: true
             // TRANSLATORS: BIOS or UEFI firmware version
-            label: Tr.tr("Firmware")
+            label: Tr.tr("固件")
             value: SysInfo.firmware
         }
 
         // Software
         SectionHeader {
-            text: Tr.tr("Software")
+            text: Tr.tr("软件")
         }
 
         InfoRow {
             first: true
-            label: Tr.trCtx("Shell", "the caelestia shell itself, not a unix shell")
+            label: Tr.trCtx("壳", "the caelestia shell itself, not a unix shell")
             value: CUtils.version || "…"
         }
 
         InfoRow {
-            label: Tr.trCtx("CLI", "the caelestia command line tool")
+            label: Tr.trCtx("命令行界面", "the caelestia command line tool")
             value: root.cliVersion || "…"
         }
 
@@ -146,13 +146,13 @@ PageBase {
 
         // Plugins
         SectionHeader {
-            text: Tr.tr("Plugins")
+            text: Tr.tr("插件")
         }
 
         InfoRow {
             first: true
             last: true
-            label: Tr.tr("Loaded plugins")
+            label: Tr.tr("加载的插件")
             value: root.pluginCount.toString()
         }
     }

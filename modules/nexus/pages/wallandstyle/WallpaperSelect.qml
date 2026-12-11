@@ -17,7 +17,7 @@ import qs.modules.nexus.common
 PageBase {
     id: root
 
-    title: Tr.tr("Wallpapers")
+    title: Tr.tr("壁纸")
     isSubPage: true
 
     ColumnLayout {
@@ -33,7 +33,7 @@ PageBase {
 
             IconTextButton {
                 icon: "photo_library"
-                text: Tr.tr("Browse")
+                text: Tr.tr("浏览")
                 font: Tokens.font.body.large
                 isRound: true
                 shapeMorph: true
@@ -44,8 +44,8 @@ PageBase {
                 FileDialog {
                     id: browseDialog
 
-                    title: Tr.tr("Select an image")
-                    filterLabel: Tr.tr("Image files")
+                    title: Tr.tr("选择图像")
+                    filterLabel: Tr.tr("图像文件")
                     filters: Images.validImageExtensions
                     onAccepted: path => {
                         Wallpapers.setWallpaper(path);
@@ -56,7 +56,7 @@ PageBase {
 
             IconTextButton {
                 icon: "shuffle"
-                text: Tr.tr("Random")
+                text: Tr.tr("随机的")
                 font: Tokens.font.body.large
                 isRound: true
                 shapeMorph: true
@@ -74,7 +74,7 @@ PageBase {
             imgHeight: Math.round(width * 0.3)
             radius: Tokens.rounding.extraLarge
             source: Quickshell.shellPath("assets/wallpaper.webp")
-            text: Tr.tr("Featured wallpaper")
+            text: Tr.tr("精选壁纸")
             fillLabel: false
             onClicked: {
                 Wallpapers.setWallpaper(Quickshell.shellPath("assets/wallpaper.webp"));
@@ -84,7 +84,7 @@ PageBase {
 
         StyledText {
             Layout.topMargin: Tokens.spacing.large
-            text: Tr.tr("Local wallpapers")
+            text: Tr.tr("本地壁纸")
             font: Tokens.font.title.small
         }
 
@@ -178,7 +178,7 @@ PageBase {
 
                     StyledText {
                         Layout.alignment: Qt.AlignHCenter
-                        text: Tr.tr("No local wallpapers found")
+                        text: Tr.tr("找不到本地壁纸")
                         color: Colours.palette.m3outline
                         font: Tokens.font.title.small
                     }

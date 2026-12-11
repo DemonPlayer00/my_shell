@@ -42,7 +42,7 @@ ColumnLayout {
                 connectButton.connecting = false;
                 connectButton.hasError = true;
                 connectButton.enabled = true;
-                connectButton.text = Tr.tr("Connect");
+                connectButton.text = Tr.tr("连接");
                 passwordContainer.passwordBuffer = "";
                 // Delete the failed connection
                 if (root.network && root.network.ssid) {
@@ -61,7 +61,7 @@ ColumnLayout {
         passwordContainer.passwordBuffer = "";
         connectButton.connecting = false;
         connectButton.hasError = false;
-        connectButton.text = Tr.tr("Connect");
+        connectButton.text = Tr.tr("连接");
         connectionMonitor.stop();
 
         // Return to network popout
@@ -186,7 +186,7 @@ ColumnLayout {
 
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
-                text: Tr.tr("Enter password")
+                text: Tr.tr("输入密码")
                 font: Tokens.font.body.builders.large.weight(Font.Medium).build()
             }
 
@@ -199,10 +199,10 @@ ColumnLayout {
                         const ssid = root.network.ssid;
                         if (ssid && ssid.length > 0) {
                             // TRANSLATORS: %1 = the network SSID
-                            return Tr.tr("Network: %1").arg(ssid);
+                            return Tr.tr("网络：%1").arg(ssid);
                         }
                     }
-                    return Tr.tr("Unknown network");
+                    return Tr.tr("未知网络");
                 }
                 color: Colours.palette.m3outline
                 font: Tokens.font.body.small
@@ -245,10 +245,10 @@ ColumnLayout {
                 visible: connectButton.connecting || connectButton.hasError
                 text: {
                     if (connectButton.hasError) {
-                        return Tr.tr("Connection failed. Please check your password and try again.");
+                        return Tr.tr("连接失败。请检查您的密码并重试。");
                     }
                     if (connectButton.connecting) {
-                        return Tr.tr("Connecting...");
+                        return Tr.tr("正在连接...");
                     }
                     return "";
                 }
@@ -376,7 +376,7 @@ ColumnLayout {
                     id: placeholder
 
                     anchors.centerIn: parent
-                    text: Tr.tr("Password")
+                    text: Tr.tr("密码")
                     color: Colours.palette.m3outline
                     font: Tokens.font.mono.medium
                     opacity: passwordContainer.passwordBuffer ? 0 : 1
@@ -481,7 +481,7 @@ ColumnLayout {
                     Layout.minimumHeight: Tokens.font.body.medium.pointSize + Tokens.padding.medium * 2
                     inactiveColour: Colours.palette.m3secondaryContainer
                     inactiveOnColour: Colours.palette.m3onSecondaryContainer
-                    text: Tr.trCtx("Cancel", "button")
+                    text: Tr.trCtx("取消", "button")
 
                     onClicked: root.closeDialog()
                 }
@@ -496,7 +496,7 @@ ColumnLayout {
                     Layout.minimumHeight: Tokens.font.body.medium.pointSize + Tokens.padding.medium * 2
                     inactiveColour: Colours.palette.m3primary
                     inactiveOnColour: Colours.palette.m3onPrimary
-                    text: Tr.tr("Connect")
+                    text: Tr.tr("连接")
                     enabled: passwordContainer.passwordBuffer.length > 0 && !connecting
 
                     onClicked: {
@@ -515,7 +515,7 @@ ColumnLayout {
                         // Set connecting state
                         connecting = true;
                         enabled = false;
-                        text = Tr.tr("Connecting...");
+                        text = Tr.tr("正在连接...");
 
                         // Connect to network
                         NetworkConnection.connectWithPassword(root.network, password, result => {
@@ -527,7 +527,7 @@ ColumnLayout {
                                 connecting = false;
                                 hasError = true;
                                 enabled = true;
-                                text = Tr.tr("Connect");
+                                text = Tr.tr("连接");
                                 passwordContainer.passwordBuffer = "";
                                 // Delete the failed connection
                                 if (root.network && root.network.ssid) {
@@ -539,7 +539,7 @@ ColumnLayout {
                                 connecting = false;
                                 hasError = true;
                                 enabled = true;
-                                text = Tr.tr("Connect");
+                                text = Tr.tr("连接");
                                 passwordContainer.passwordBuffer = "";
                                 // Delete the failed connection
                                 if (root.network && root.network.ssid) {
@@ -588,7 +588,7 @@ ColumnLayout {
                 if (stillConnected) {
                     connectionMonitor.stop();
                     connectButton.connecting = false;
-                    connectButton.text = Tr.tr("Connect");
+                    connectButton.text = Tr.tr("连接");
                     // Return to network popout on successful connection
                     if (root.popouts.currentName === "wirelesspassword") {
                         root.popouts.currentName = "network";
@@ -612,7 +612,7 @@ ColumnLayout {
                 connectButton.connecting = false;
                 connectButton.hasError = true;
                 connectButton.enabled = true;
-                connectButton.text = Tr.tr("Connect");
+                connectButton.text = Tr.tr("连接");
                 passwordContainer.passwordBuffer = "";
                 // Delete the failed connection
                 Nmcli.forgetNetwork(ssid);

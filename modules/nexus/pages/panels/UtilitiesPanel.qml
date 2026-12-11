@@ -28,7 +28,7 @@ PageBase {
         });
     }
 
-    title: Tr.tr("Utilities")
+    title: Tr.tr("实用工具")
     isSubPage: true
 
     ColumnLayout {
@@ -40,95 +40,95 @@ PageBase {
         // General
         SectionHeader {
             first: true
-            text: Tr.tr("General")
+            text: Tr.tr("一般的")
         }
 
         ToggleRow {
             first: true
             last: true
-            text: Tr.trCtx("Enabled", "toggle label")
-            subtext: Tr.tr("Show the utilities panel")
+            text: Tr.trCtx("启用", "toggle label")
+            subtext: Tr.tr("显示实用程序面板")
             checked: Config.utilities.enabled
             onToggled: GlobalConfig.utilities.enabled = checked
         }
 
         // Cards
         SectionHeader {
-            text: Tr.tr("Cards")
+            text: Tr.tr("牌")
         }
 
         ToggleRow {
             first: true
-            text: Tr.tr("Keep awake")
-            subtext: Tr.tr("Show the idle inhibitor card")
+            text: Tr.tr("保持唤醒")
+            subtext: Tr.tr("显示保持唤醒卡片")
             checked: Config.utilities.cards.keepAwake
             onToggled: GlobalConfig.utilities.cards.keepAwake = checked
         }
 
         ToggleRow {
-            text: Tr.tr("Screen recorder")
-            subtext: Tr.tr("Show the screen recorder card")
+            text: Tr.tr("屏幕录制")
+            subtext: Tr.tr("显示屏幕录制卡片")
             checked: Config.utilities.cards.recorder
             onToggled: GlobalConfig.utilities.cards.recorder = checked
         }
 
         ToggleRow {
             last: true
-            text: Tr.tr("Quick toggles")
-            subtext: Tr.tr("Show the quick toggles card")
+            text: Tr.tr("快速切换")
+            subtext: Tr.tr("显示快速切换卡")
             checked: Config.utilities.cards.quickToggles
             onToggled: GlobalConfig.utilities.cards.quickToggles = checked
         }
 
         // Quick toggles
         SectionHeader {
-            text: Tr.tr("Quick toggles")
+            text: Tr.tr("快速切换")
         }
 
         ToggleRow {
             first: true
-            text: Tr.tr("Wi-Fi")
-            subtext: Tr.tr("Toggle wireless networking")
+            text: Tr.tr("无线上网")
+            subtext: Tr.tr("切换无线网络")
             disabled: !Config.utilities.cards.quickToggles
             checked: root.isToggleOn("wifi")
             onToggled: root.setToggleOn("wifi", checked)
         }
 
         ToggleRow {
-            text: Tr.tr("Bluetooth")
-            subtext: Tr.tr("Toggle the Bluetooth adapter")
+            text: Tr.tr("蓝牙")
+            subtext: Tr.tr("切换蓝牙适配器")
             disabled: !Config.utilities.cards.quickToggles
             checked: root.isToggleOn("bluetooth")
             onToggled: root.setToggleOn("bluetooth", checked)
         }
 
         ToggleRow {
-            text: Tr.tr("Microphone")
-            subtext: Tr.tr("Mute or unmute the default source")
+            text: Tr.tr("麦克风")
+            subtext: Tr.tr("将默认源静音或取消静音")
             disabled: !Config.utilities.cards.quickToggles
             checked: root.isToggleOn("mic")
             onToggled: root.setToggleOn("mic", checked)
         }
 
         ToggleRow {
-            text: Tr.tr("Settings")
-            subtext: Tr.tr("Open the settings window")
+            text: Tr.tr("设置")
+            subtext: Tr.tr("打开设置窗口")
             disabled: !Config.utilities.cards.quickToggles
             checked: root.isToggleOn("settings")
             onToggled: root.setToggleOn("settings", checked)
         }
 
         ToggleRow {
-            text: Tr.tr("Game mode")
-            subtext: Tr.tr("Toggle game mode")
+            text: Tr.tr("游戏模式")
+            subtext: Tr.tr("切换游戏模式")
             disabled: !Config.utilities.cards.quickToggles
             checked: root.isToggleOn("gameMode")
             onToggled: root.setToggleOn("gameMode", checked)
         }
 
         ToggleRow {
-            text: Tr.tr("Do not disturb")
-            subtext: Tr.tr("Silence notifications")
+            text: Tr.tr("免打扰")
+            subtext: Tr.tr("暂停所有通知")
             disabled: !Config.utilities.cards.quickToggles
             checked: root.isToggleOn("dnd")
             onToggled: root.setToggleOn("dnd", checked)
@@ -137,7 +137,7 @@ PageBase {
         ToggleRow {
             last: true
             text: Tr.tr("VPN")
-            subtext: Tr.tr("Connect or disconnect the VPN")
+            subtext: Tr.tr("连接或断开 VPN")
             disabled: !Config.utilities.cards.quickToggles
             checked: root.isToggleOn("vpn")
             onToggled: root.setToggleOn("vpn", checked)

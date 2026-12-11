@@ -133,11 +133,11 @@ Singleton {
 
             const parts = [];
             if (days > 0)
-                parts.push(Tr.trN("%n day", "%n days", days));
+                parts.push(Tr.trN("%n天", "%n天", days));
             if (hours > 0)
-                parts.push(Tr.trN("%n hour", "%n hours", hours));
+                parts.push(Tr.trN("%n 小时", "%n 小时", hours));
             if (minutes > 0 || parts.length === 0)
-                parts.push(Tr.trN("%n minute", "%n minutes", minutes));
+                parts.push(Tr.trN("%n 分钟", "%n 分钟", minutes));
 
             root.uptime = parts.join(sep);
             root.uptimeShort = parts.slice(0, 2).join(sep);

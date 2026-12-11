@@ -8,7 +8,7 @@ import qs.modules.nexus.common
 PageBase {
     id: root
 
-    title: Tr.tr("Taskbar")
+    title: Tr.tr("任务栏")
     isSubPage: true
 
     ColumnLayout {
@@ -20,28 +20,28 @@ PageBase {
         // Behaviour
         SectionHeader {
             first: true
-            text: Tr.tr("Behaviour")
+            text: Tr.tr("行为")
         }
 
         ToggleRow {
             first: true
-            text: Tr.tr("Persistent")
-            subtext: Tr.tr("Keep the bar visible at all times")
+            text: Tr.tr("执着的")
+            subtext: Tr.tr("始终保持状态栏可见")
             checked: Config.bar.persistent
             onToggled: GlobalConfig.bar.persistent = checked
         }
 
         ToggleRow {
-            text: Tr.tr("Show on hover")
-            subtext: Tr.tr("Reveal the bar when the cursor reaches the screen edge")
+            text: Tr.tr("悬停时显示")
+            subtext: Tr.tr("当光标到达屏幕边缘时显示状态栏")
             checked: Config.bar.showOnHover
             onToggled: GlobalConfig.bar.showOnHover = checked
         }
 
         StepperRow {
             last: true
-            label: Tr.tr("Drag threshold")
-            subtext: Tr.tr("Pixels dragged before the bar reveals")
+            label: Tr.tr("阻力阈值")
+            subtext: Tr.tr("触发状态栏显示前需拖动的像素")
             value: Config.bar.dragThreshold
             from: 0
             to: 200
@@ -51,70 +51,70 @@ PageBase {
 
         // Components
         SectionHeader {
-            text: Tr.tr("Components")
+            text: Tr.tr("成分")
         }
 
         NavRow {
             first: true
             icon: "workspaces"
-            text: Tr.tr("Workspaces")
-            subtext: Tr.tr("Indicators, window icons")
+            text: Tr.tr("工作区")
+            subtext: Tr.tr("指示器、窗口图标")
             onClicked: root.nState.openSubPage(6)
         }
 
         NavRow {
             icon: "web_asset"
-            text: Tr.tr("Active window")
-            subtext: Tr.tr("Title display, popout")
+            text: Tr.tr("活动窗口")
+            subtext: Tr.tr("标题显示、弹出")
             onClicked: root.nState.openSubPage(7)
         }
 
         NavRow {
             icon: "widgets"
-            text: Tr.tr("Tray")
-            subtext: Tr.tr("System tray icons")
+            text: Tr.tr("托盘")
+            subtext: Tr.tr("系统托盘图标")
             onClicked: root.nState.openSubPage(8)
         }
 
         NavRow {
             icon: "signal_cellular_alt"
-            text: Tr.tr("Status icons")
-            subtext: Tr.tr("Visible indicators")
+            text: Tr.tr("状态图标")
+            subtext: Tr.tr("看得见的指标")
             onClicked: root.nState.openSubPage(9)
         }
 
         NavRow {
             last: true
             icon: "schedule"
-            text: Tr.tr("Clock")
-            subtext: Tr.tr("Date, icon, background")
+            text: Tr.tr("时钟")
+            subtext: Tr.tr("日期、图标、背景")
             onClicked: root.nState.openSubPage(10)
         }
 
         // Scroll actions
         SectionHeader {
-            text: Tr.tr("Scroll actions")
+            text: Tr.tr("滚动动作")
         }
 
         ToggleRow {
             first: true
-            text: Tr.tr("Workspaces")
-            subtext: Tr.tr("Scroll over the workspace indicator to switch workspaces")
+            text: Tr.tr("工作区")
+            subtext: Tr.tr("滚动工作区指示器以切换工作区")
             checked: Config.bar.scrollActions.workspaces
             onToggled: GlobalConfig.bar.scrollActions.workspaces = checked
         }
 
         ToggleRow {
-            text: Tr.tr("Volume")
-            subtext: Tr.tr("Scroll on the top half of the bar to adjust volume")
+            text: Tr.tr("音量")
+            subtext: Tr.tr("在状态栏上半部分滚动以调节音量")
             checked: Config.bar.scrollActions.volume
             onToggled: GlobalConfig.bar.scrollActions.volume = checked
         }
 
         ToggleRow {
             last: true
-            text: Tr.tr("Brightness")
-            subtext: Tr.tr("Scroll on the bottom half of the bar to adjust brightness")
+            text: Tr.tr("亮度")
+            subtext: Tr.tr("在状态栏下半部分滚动以调整亮度")
             checked: Config.bar.scrollActions.brightness
             onToggled: GlobalConfig.bar.scrollActions.brightness = checked
         }

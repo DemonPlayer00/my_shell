@@ -14,7 +14,7 @@ import qs.modules.nexus.common
 PageBase {
     id: root
 
-    title: Tr.tr("All apps")
+    title: Tr.tr("所有应用程序")
     isSubPage: true
 
     ColumnLayout {

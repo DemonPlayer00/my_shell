@@ -20,7 +20,7 @@ ColumnLayout {
 
         Layout.fillWidth: true
 
-        placeholderText: Tr.tr("Search settings")
+        placeholderText: Tr.tr("搜索设置")
         font: Tokens.font.body.large
 
         bg.color: Colours.tPalette.m3surfaceContainerLowest

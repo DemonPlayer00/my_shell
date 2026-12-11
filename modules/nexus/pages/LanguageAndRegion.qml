@@ -14,11 +14,11 @@ PageBase {
     // Temperature units (there must be one for each value of the TemperatureUnit enum)
     readonly property list<MenuItem> tempItems: [
         MenuItem {
-            text: Tr.tr("Auto")
+            text: Tr.tr("自动")
             value: TemperatureUnit.Auto
         },
         MenuItem {
-            text: Tr.tr("°C")
+            text: Tr.tr("℃")
             value: TemperatureUnit.Celsius
         },
         MenuItem {
@@ -34,11 +34,11 @@ PageBase {
     // Data size units (there must be one for each value of the DataUnit enum)
     readonly property list<MenuItem> dataItems: [
         MenuItem {
-            text: Tr.tr("Binary (KiB, MiB)")
+            text: Tr.tr("二进制（KiB、MiB）")
             value: DataUnit.Binary
         },
         MenuItem {
-            text: Tr.tr("Decimal (KB, MB)")
+            text: Tr.tr("十进制（KB、MB）")
             value: DataUnit.Decimal
         }
     ]
@@ -46,20 +46,20 @@ PageBase {
     // Clock formats (there must be one for each value of the ClockFormat enum)
     readonly property list<MenuItem> clockItems: [
         MenuItem {
-            text: Tr.tr("Auto")
+            text: Tr.tr("自动")
             value: ClockFormat.Auto
         },
         MenuItem {
-            text: Tr.tr("12-hour")
+            text: Tr.tr("12小时")
             value: ClockFormat.TwelveHour
         },
         MenuItem {
-            text: Tr.tr("24-hour")
+            text: Tr.tr("24小时")
             value: ClockFormat.TwentyFourHour
         }
     ]
 
-    title: Tr.tr("Language & region")
+    title: Tr.tr("语言和地区")
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -70,14 +70,14 @@ PageBase {
         // Language
         SectionHeader {
             first: true
-            text: Tr.tr("Language")
+            text: Tr.tr("语言")
         }
 
         SelectRow {
             first: true
             last: true
-            label: Tr.tr("UI language")
-            subtext: Tr.tr("The language used in the shell UI")
+            label: Tr.tr("用户界面语言")
+            subtext: Tr.tr("Shell 界面使用的语言")
             active: menuItems.find(i => i.modelData === Tr.language) ?? autoLang
             onSelected: item => {
                 Tr.language = item.modelData ?? ""; // qmllint disable missing-property
@@ -88,7 +88,7 @@ PageBase {
             MenuItem {
                 id: autoLang
 
-                text: Tr.tr("Auto")
+                text: Tr.tr("自动")
             }
 
             Variants {
@@ -109,7 +109,7 @@ PageBase {
 
         // Weather
         SectionHeader {
-            text: Tr.tr("Weather")
+            text: Tr.tr("天气")
         }
 
         // Placeholder until the map-based location picker lands
@@ -135,7 +135,7 @@ PageBase {
 
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
-                    text: Tr.tr("Location picker coming soon")
+                    text: Tr.tr("位置选择器即将推出")
                     color: Colours.palette.m3outlineVariant
                     font: Tokens.font.title.small
                 }
@@ -144,7 +144,7 @@ PageBase {
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
-                    text: Tr.tr("Choose your weather location on a map in a future update")
+                    text: Tr.tr("在未来的更新中选择您在地图上的天气位置")
                     color: Colours.palette.m3outlineVariant
                     font: Tokens.font.body.small
                 }
@@ -153,21 +153,21 @@ PageBase {
 
         // Units
         SectionHeader {
-            text: Tr.tr("Units")
+            text: Tr.tr("单位")
         }
 
         SelectRow {
             first: true
-            label: Tr.tr("Temperature")
-            subtext: Tr.tr("Units for weather temperatures")
+            label: Tr.tr("温度")
+            subtext: Tr.tr("天气温度单位")
             menuItems: root.tempItems
             active: root.tempItems.find(i => i.value === GlobalConfig.services.weatherUnits)
             onSelected: item => GlobalConfig.services.weatherUnits = item.value
         }
 
         SelectRow {
-            label: Tr.tr("System temperatures")
-            subtext: Tr.tr("Units for CPU and GPU temperatures")
+            label: Tr.tr("系统温度")
+            subtext: Tr.tr("CPU 和 GPU 温度的单位")
             menuItems: root.tempItems
             active: root.tempItems.find(i => i.value === GlobalConfig.services.sensorUnits)
             onSelected: item => GlobalConfig.services.sensorUnits = item.value
@@ -175,8 +175,8 @@ PageBase {
 
         SelectRow {
             last: true
-            label: Tr.tr("Data sizes")
-            subtext: Tr.tr("Units for data sizes and network speeds")
+            label: Tr.tr("数据大小")
+            subtext: Tr.tr("数据大小和网络速度的单位")
             menuItems: root.dataItems
             active: root.dataItems.find(i => i.value === GlobalConfig.services.dataUnits)
             onSelected: item => GlobalConfig.services.dataUnits = item.value
@@ -184,14 +184,14 @@ PageBase {
 
         // Time & date
         SectionHeader {
-            text: Tr.tr("Time & date")
+            text: Tr.tr("时间和日期")
         }
 
         SelectRow {
             first: true
             last: true
-            label: Tr.tr("Clock format")
-            subtext: Tr.tr("How times are shown across the shell")
+            label: Tr.tr("时钟格式")
+            subtext: Tr.tr("Shell 中时间的显示方式")
             menuItems: root.clockItems
             active: root.clockItems.find(i => i.value === GlobalConfig.services.clockFormat)
             onSelected: item => GlobalConfig.services.clockFormat = item.value

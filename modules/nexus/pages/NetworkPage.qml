@@ -13,7 +13,7 @@ import qs.modules.nexus.common
 PageBase {
     id: root
 
-    title: Tr.tr("Network")
+    title: Tr.tr("网络")
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -60,7 +60,7 @@ PageBase {
         ToggleRow {
             Layout.topMargin: Nmcli.hasAvailableEthernet ? Tokens.spacing.large : 0
             first: true
-            text: Tr.tr("Wi-Fi")
+            text: Tr.tr("无线上网")
             font: Tokens.font.body.medium
             horizontalPadding: Tokens.padding.largeIncreased
             checked: Nmcli.wifiEnabled
@@ -86,7 +86,7 @@ PageBase {
 
             icon: "expand_content"
             // TRANSLATORS: %1 = number of networks found
-            text: Tr.tr("Show all networks (%1)").arg(Nmcli.networks.length)
+            text: Tr.tr("显示所有网络 (%1)").arg(Nmcli.networks.length)
             trailingIcon: "chevron_right"
             onClicked: root.nState.openSubPage(5) // All networks sub-page
 
@@ -100,7 +100,7 @@ PageBase {
         // Saved networks button
         RowButton {
             icon: "bookmark"
-            text: Tr.tr("Saved networks")
+            text: Tr.tr("已保存的网络")
             trailingIcon: "chevron_right"
             onClicked: root.nState.openSubPage(6) // Saved networks sub-page
         }
@@ -108,7 +108,7 @@ PageBase {
         RowButton {
             last: true
             icon: "add"
-            text: Tr.tr("Add network")
+            text: Tr.tr("添加网络")
             disabled: !Nmcli.wifiEnabled
             onClicked: root.nState.openSubPage(2) // Add network sub-page
         }
@@ -144,7 +144,7 @@ PageBase {
 
             showList: true
             placeholderIcon: "add_circle"
-            placeholderText: Tr.tr("No VPN providers configured")
+            placeholderText: Tr.tr("未配置 VPN 提供商")
 
             model: ScriptModel {
                 values: [...VPN.providers]
@@ -213,20 +213,20 @@ PageBase {
                             Layout.fillWidth: true
                             text: {
                                 if (!provider.isSelected)
-                                    return Tr.tr("Tap to select");
+                                    return Tr.tr("点击选择");
                                 if (VPN.connecting)
-                                    return Tr.tr("Connecting...");
+                                    return Tr.tr("正在连接...");
                                 if (VPN.disconnecting)
-                                    return Tr.tr("Disconnecting...");
+                                    return Tr.tr("正在断开连接...");
                                 switch (VPN.status.state) {
                                 case "connected":
-                                    return Tr.trCtx("Connected", "vpn state");
+                                    return Tr.trCtx("已连接", "vpn state");
                                 case "needs-auth":
-                                    return VPN.status.reason ? Tr.trMarked(VPN.status.reason) : Tr.tr("Authentication required");
+                                    return VPN.status.reason ? Tr.trMarked(VPN.status.reason) : Tr.tr("需要身份验证");
                                 case "error":
-                                    return VPN.status.reason ? Tr.trMarked(VPN.status.reason) : Tr.tr("An error occurred");
+                                    return VPN.status.reason ? Tr.trMarked(VPN.status.reason) : Tr.tr("发生错误");
                                 default:
-                                    return Tr.tr("Selected");
+                                    return Tr.tr("已选择");
                                 }
                             }
                             color: {
@@ -273,7 +273,7 @@ PageBase {
 
                                 StyledText {
                                     Layout.alignment: Qt.AlignRight
-                                    text: Tr.trCtx("Interface", "network interface")
+                                    text: Tr.trCtx("界面", "network interface")
                                     color: Colours.palette.m3onSurfaceVariant
                                     font: Tokens.font.label.small
                                     elide: Text.ElideRight
@@ -295,7 +295,7 @@ PageBase {
 
                                 StyledText {
                                     Layout.alignment: Qt.AlignRight
-                                    text: Tr.trCtx("Current ping", "round-trip latency to the VPN endpoint")
+                                    text: Tr.trCtx("当前 ping", "round-trip latency to the VPN endpoint")
                                     color: Colours.palette.m3onSurfaceVariant
                                     font: Tokens.font.label.small
                                     elide: Text.ElideRight
@@ -315,7 +315,7 @@ PageBase {
                                     }
 
                                     StyledText {
-                                        text: Tr.tr("%1 ms").arg(VPN.pingMs)
+                                        text: Tr.tr("%1 毫秒").arg(VPN.pingMs)
                                         color: Colours.palette.m3outline
                                         font: Tokens.font.label.small
                                         elide: Text.ElideRight
@@ -344,7 +344,7 @@ PageBase {
         RowButton {
             last: true
             icon: "add"
-            text: Tr.tr("Add provider")
+            text: Tr.tr("添加提供商")
             onClicked: {
                 root.nState.editingVpnIndex = -1;
                 root.nState.openSubPage(4); // Add/edit provider sub-page

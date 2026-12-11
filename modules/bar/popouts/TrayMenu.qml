@@ -219,7 +219,7 @@ StackView {
 
                         StyledText {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: Tr.trCtx("Back", "button")
+                            text: Tr.trCtx("后退", "button")
                             color: Colours.palette.m3onSecondaryContainer
                         }
                     }

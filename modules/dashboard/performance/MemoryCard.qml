@@ -41,7 +41,7 @@ StyledRect {
             }
 
             StyledText {
-                text: Tr.tr("Memory")
+                text: Tr.tr("内存")
                 font: Tokens.font.title.medium
             }
         }
@@ -76,7 +76,7 @@ StyledRect {
 
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
-                    text: Tr.trCtx("Used", "memory used")
+                    text: Tr.trCtx("用过的", "memory used")
                     font: Tokens.font.body.small
                     color: Colours.palette.m3onSurfaceVariant
                 }

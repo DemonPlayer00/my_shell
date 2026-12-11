@@ -30,7 +30,7 @@ Item {
                 spacing: Tokens.spacing.extraSmall
 
                 StyledText {
-                    text: Weather.city || Tr.tr("Loading...")
+                    text: Weather.city || Tr.tr("加载中...")
                     font: Tokens.font.body.builders.large.size(28).weight(Font.DemiBold).build()
                     color: Colours.palette.m3onSurface
                 }
@@ -51,14 +51,14 @@ Item {
 
                 WeatherStat {
                     icon: "wb_twilight"
-                    label: Tr.tr("Sunrise")
+                    label: Tr.tr("日出")
                     value: Weather.sunrise
                     colour: Colours.palette.m3tertiary
                 }
 
                 WeatherStat {
                     icon: "bedtime"
-                    label: Tr.tr("Sunset")
+                    label: Tr.tr("日落")
                     value: Weather.sunset
                     colour: Colours.palette.m3tertiary
                 }
@@ -112,20 +112,20 @@ Item {
 
             DetailCard {
                 icon: "water_drop"
-                label: Tr.tr("Humidity")
+                label: Tr.tr("湿度")
                 value: Strings.percent(Weather.humidity)
                 colour: Colours.palette.m3secondary
             }
             DetailCard {
                 icon: "thermostat"
-                label: Tr.trCtx("Feels like", "apparent temperature")
+                label: Tr.trCtx("感觉就像", "apparent temperature")
                 value: Weather.feelsLike
                 colour: Colours.palette.m3primary
             }
             DetailCard {
                 icon: "air"
-                label: Tr.tr("Wind")
-                value: Weather.windSpeed ? Tr.tr("%1 km/h").arg(Weather.windSpeed) : "--"
+                label: Tr.tr("风")
+                value: Weather.windSpeed ? Tr.tr("%1 公里/小时").arg(Weather.windSpeed) : "--"
                 colour: Colours.palette.m3tertiary
             }
         }
@@ -134,7 +134,7 @@ Item {
             Layout.topMargin: Tokens.spacing.medium
             Layout.leftMargin: Tokens.padding.medium
             visible: forecastRepeater.count > 0
-            text: Tr.tr("7-day forecast")
+            text: Tr.tr("7天预测")
             font: Tokens.font.body.builders.medium.weight(Font.DemiBold).build()
             color: Colours.palette.m3onSurface
         }
@@ -168,7 +168,7 @@ Item {
 
                         StyledText {
                             Layout.alignment: Qt.AlignHCenter
-                            text: forecastItem.index === 0 ? Tr.trCtx("Today", "forecast column") : new Date(forecastItem.modelData.date).toLocaleDateString(Qt.locale(), "ddd")
+                            text: forecastItem.index === 0 ? Tr.trCtx("今天", "forecast column") : new Date(forecastItem.modelData.date).toLocaleDateString(Qt.locale(), "ddd")
                             font: Tokens.font.body.builders.medium.weight(Font.DemiBold).build()
                             color: Colours.palette.m3primary
                         }

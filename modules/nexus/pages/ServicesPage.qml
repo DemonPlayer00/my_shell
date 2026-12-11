@@ -14,10 +14,10 @@ PageBase {
     // Lyrics backends, ordered to match config::LyricsBackend (Auto, Local, LRCLIB, NetEase)
     readonly property list<MenuItem> lyricsItems: [
         MenuItem {
-            text: Tr.trCtx("Auto", "lyrics backend")
+            text: Tr.trCtx("自动", "lyrics backend")
         },
         MenuItem {
-            text: Tr.trCtx("Local", "lyrics backend")
+            text: Tr.trCtx("当地的", "lyrics backend")
         },
         MenuItem {
             text: "LRCLIB"
@@ -30,20 +30,20 @@ PageBase {
     // GPU types, ordered to match config::GpuType (Auto, Nvidia, Generic, None)
     readonly property list<MenuItem> gpuItems: [
         MenuItem {
-            text: Tr.trCtx("Auto", "gpu type")
+            text: Tr.trCtx("自动", "gpu type")
         },
         MenuItem {
             text: "NVIDIA"
         },
         MenuItem {
-            text: Tr.trCtx("Generic", "gpu type")
+            text: Tr.trCtx("通用的", "gpu type")
         },
         MenuItem {
-            text: Tr.trCtx("None", "gpu type")
+            text: Tr.trCtx("无", "gpu type")
         }
     ]
 
-    title: Tr.tr("Services")
+    title: Tr.tr("服务")
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -69,28 +69,28 @@ PageBase {
         // Notifications
         SectionHeader {
             first: true
-            text: Tr.tr("Notifications")
+            text: Tr.tr("通知")
         }
 
         NavRow {
             first: true
             last: true
             icon: "notifications"
-            text: Tr.tr("Notifications")
-            subtext: Tr.tr("Notifications, toasts, timeouts")
+            text: Tr.tr("通知")
+            subtext: Tr.tr("通知、弹窗与超时")
             onClicked: root.nState.openSubPage(1)
         }
 
         // Polling
         SectionHeader {
-            text: Tr.tr("Polling")
+            text: Tr.tr("轮询")
         }
 
         StepperRow {
             first: true
-            label: Tr.tr("Media refresh")
+            label: Tr.tr("媒体刷新")
             // TRANSLATORS: ms is the millisecond unit, leave it untranslated
-            subtext: Tr.tr("How often the media position updates (ms)")
+            subtext: Tr.tr("媒体位置更新频率（毫秒）")
             value: GlobalConfig.dashboard.mediaUpdateInterval
             from: 100
             to: 2000
@@ -99,9 +99,9 @@ PageBase {
         }
 
         StepperRow {
-            label: Tr.tr("System stats refresh")
+            label: Tr.tr("系统统计刷新")
             // TRANSLATORS: CPU and GPU are hardware abbreviations, leave them untranslated
-            subtext: Tr.tr("CPU, memory and GPU update interval (seconds)")
+            subtext: Tr.tr("CPU、内存和 GPU 更新间隔（秒）")
             value: GlobalConfig.dashboard.resourceUpdateInterval / 1000
             from: 0.5
             to: 10
@@ -111,8 +111,8 @@ PageBase {
 
         StepperRow {
             last: true
-            label: Tr.tr("Wi-Fi rescan")
-            subtext: Tr.tr("How often available networks are rescanned (seconds)")
+            label: Tr.tr("重新扫描 Wi-Fi")
+            subtext: Tr.tr("重新扫描可用网络的频率（秒）")
             value: GlobalConfig.nexus.networkRescanInterval / 1000
             from: 5
             to: 120
@@ -122,13 +122,13 @@ PageBase {
 
         // Media & lyrics
         SectionHeader {
-            text: Tr.tr("Media & lyrics")
+            text: Tr.tr("媒体与歌词")
         }
 
         SelectRow {
             first: true
-            label: Tr.tr("Lyrics backend")
-            subtext: Tr.tr("Source used to fetch synced lyrics")
+            label: Tr.tr("歌词后台")
+            subtext: Tr.tr("用于获取同步歌词的源")
             menuItems: root.lyricsItems
             active: root.lyricsItems[Lyrics.preferredBackend] ?? root.lyricsItems[0]
             onSelected: item => Lyrics.preferredBackend = root.lyricsItems.indexOf(item)
@@ -136,24 +136,24 @@ PageBase {
 
         SelectRow {
             last: true
-            label: Tr.tr("Default player")
-            subtext: Tr.tr("Preferred media player when several are open")
+            label: Tr.tr("默认播放器")
+            subtext: Tr.tr("多个打开时的首选媒体播放器")
             menuItems: playerVariants.instances
             active: menuItems.find(i => i.text === GlobalConfig.services.defaultPlayer) ?? null
             fallbackIcon: "music_note"
-            fallbackText: GlobalConfig.services.defaultPlayer || Tr.trCtx("Auto", "default media player")
+            fallbackText: GlobalConfig.services.defaultPlayer || Tr.trCtx("自动", "default media player")
             onSelected: item => GlobalConfig.services.defaultPlayer = item.text
         }
 
         // Input increments
         SectionHeader {
-            text: Tr.tr("Input increments")
+            text: Tr.tr("输入增量")
         }
 
         StepperRow {
             first: true
-            label: Tr.tr("Volume step")
-            subtext: Tr.tr("Amount the volume changes per scroll (%)")
+            label: Tr.tr("音量步长")
+            subtext: Tr.tr("每次滚动的音量变化量 (%)")
             value: Math.round(GlobalConfig.services.audioIncrement * 100)
             from: 1
             to: 50
@@ -162,8 +162,8 @@ PageBase {
         }
 
         StepperRow {
-            label: Tr.tr("Brightness step")
-            subtext: Tr.tr("Amount the brightness changes per scroll (%)")
+            label: Tr.tr("亮度步长")
+            subtext: Tr.tr("每次滚动的亮度变化量 (%)")
             value: Math.round(GlobalConfig.services.brightnessIncrement * 100)
             from: 1
             to: 50
@@ -173,8 +173,8 @@ PageBase {
 
         StepperRow {
             last: true
-            label: Tr.tr("Max volume")
-            subtext: Tr.tr("Upper limit for output volume (%)")
+            label: Tr.tr("最大音量")
+            subtext: Tr.tr("输出量上限(%)")
             value: Math.round(GlobalConfig.services.maxVolume * 100)
             from: 50
             to: 200
@@ -184,14 +184,14 @@ PageBase {
 
         // Service tuning
         SectionHeader {
-            text: Tr.tr("Service tuning")
+            text: Tr.tr("服务调优")
         }
 
         StepperRow {
             first: true
             // TRANSLATORS: bars of a spectrum analyser, not the taskbar
-            label: Tr.tr("Visualiser bars")
-            subtext: Tr.tr("Number of bars in the audio visualisers")
+            label: Tr.tr("展示台")
+            subtext: Tr.tr("音频可视化中的条数")
             value: GlobalConfig.services.visualiserBars
             from: 10
             to: 120
@@ -200,8 +200,8 @@ PageBase {
         }
 
         ToggleRow {
-            text: Tr.tr("Smart colour scheme")
-            subtext: Tr.tr("Derive theme mode and variant from the wallpaper")
+            text: Tr.tr("智能配色方案")
+            subtext: Tr.tr("从壁纸根据壁纸生成主题模式和变体")
             checked: GlobalConfig.services.smartScheme
             onToggled: GlobalConfig.services.smartScheme = checked
         }
@@ -209,7 +209,7 @@ PageBase {
         SelectRow {
             last: true
             label: Tr.tr("GPU")
-            subtext: Gpu.name ? Tr.tr("Monitoring: %1").arg(Gpu.name) : Tr.tr("Override for GPU type")
+            subtext: Gpu.name ? Tr.tr("监控：%1").arg(Gpu.name) : Tr.tr("覆盖 GPU 类型")
             menuOnTop: true
             menuItems: root.gpuItems
             active: root.gpuItems[GlobalConfig.services.gpuType]

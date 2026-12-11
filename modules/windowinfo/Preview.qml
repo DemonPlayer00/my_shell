@@ -50,14 +50,14 @@ Item {
 
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
-                    text: Tr.tr("No active client")
+                    text: Tr.tr("无活跃客户")
                     color: Colours.palette.m3outline
                     font: Tokens.font.body.builders.large.size(28).weight(Font.Medium).build()
                 }
 
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
-                    text: Tr.tr("Try switching to a window")
+                    text: Tr.tr("尝试切换到窗口")
                     color: Colours.palette.m3outline
                     font: Tokens.font.body.large
                 }
@@ -88,11 +88,11 @@ Item {
         text: {
             const client = root.client;
             if (!client)
-                return Tr.tr("No active client");
+                return Tr.tr("无活跃客户");
 
             const mon = client.monitor;
             // TRANSLATORS: %1 = window title, %2 = monitor name, %3/%4 = x/y position in pixels
-            return Tr.tr("%1 on monitor %2 at %3, %4").arg(client.title).arg(mon.name).arg(client.lastIpcObject.at[0]).arg(client.lastIpcObject.at[1]);
+            return Tr.tr("%1 位于显示器 %2 的 %3、%4 处").arg(client.title).arg(mon.name).arg(client.lastIpcObject.at[0]).arg(client.lastIpcObject.at[1]);
         }
     }
 }

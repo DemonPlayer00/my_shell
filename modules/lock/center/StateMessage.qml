@@ -15,27 +15,27 @@ Item {
     readonly property string msg: {
         // Errors
         if (pam.fprint.state === Pam.Error)
-            return Tr.tr("FP ERROR: %1").arg(pam.fprint.message);
+            return Tr.tr("FP 错误：%1").arg(pam.fprint.message);
         if (pam.howdy.state === Pam.Error)
-            return Tr.tr("FACE ERROR: %1").arg(pam.howdy.message);
+            return Tr.tr("面部错误：%1").arg(pam.howdy.message);
         if (pam.state === Pam.Error)
-            return Tr.tr("PW ERROR: %1").arg(pam.passwd.message);
+            return Tr.tr("密码错误：%1").arg(pam.passwd.message);
 
         // Fprint/howdy fail
         if (pam.state !== Pam.MaxTries) {
             if (pam.fprint.state === Pam.Failed)
                 // TRANSLATORS: %1 = attempts used so far, %2 = maximum attempts allowed
-                return Tr.tr("Fingerprint not recognised (%1/%2). Please try again or use password.").arg(pam.fprint.tries).arg(GlobalConfig.lock.maxFprintTries);
+                return Tr.tr("无法识别指纹（%1/%2）。请重试或使用密码。").arg(pam.fprint.tries).arg(GlobalConfig.lock.maxFprintTries);
             if (pam.howdy.state === Pam.Failed)
                 // TRANSLATORS: %1 = attempts used so far, %2 = maximum attempts allowed
-                return Tr.tr("Face not recognised (%1/%2). Please try again or use password.").arg(pam.howdy.tries).arg(GlobalConfig.lock.maxHowdyTries);
+                return Tr.tr("无法识别人脸（%1/%2）。请重试或使用密码。").arg(pam.howdy.tries).arg(GlobalConfig.lock.maxHowdyTries);
         } else {
             if (pam.fprint.state === Pam.Failed)
                 // TRANSLATORS: %1 = attempts used so far, %2 = maximum attempts allowed
-                return Tr.tr("Fingerprint not recognised (%1/%2). Please try again.").arg(pam.fprint.tries).arg(GlobalConfig.lock.maxFprintTries);
+                return Tr.tr("无法识别指纹（%1/%2）。请重试。").arg(pam.fprint.tries).arg(GlobalConfig.lock.maxFprintTries);
             if (pam.howdy.state === Pam.Failed)
                 // TRANSLATORS: %1 = attempts used so far, %2 = maximum attempts allowed
-                return Tr.tr("Face not recognised (%1/%2). Please try again.").arg(pam.howdy.tries).arg(GlobalConfig.lock.maxHowdyTries);
+                return Tr.tr("无法识别人脸（%1/%2）。请重试。").arg(pam.howdy.tries).arg(GlobalConfig.lock.maxHowdyTries);
         }
 
         if (pam.lockMessage) // Password max tries message
@@ -44,26 +44,26 @@ Item {
         // Password fail
         if (pam.state === Pam.Failed) {
             if (pam.fprint.available && pam.fprint.state !== Pam.MaxTries)
-                return Tr.tr("Incorrect password. Please try again or use fingerprint.");
+                return Tr.tr("密码不正确。请重试或使用指纹。");
             if (pam.howdy.available && pam.howdy.state !== Pam.MaxTries)
-                return Tr.tr("Incorrect password. Please try again or use face.");
-            return Tr.tr("Incorrect password. Please try again.");
+                return Tr.tr("密码不正确。请重试或使用脸部。");
+            return Tr.tr("密码不正确。请重试。");
         }
 
         // Maxed out
         if (pam.state === Pam.MaxTries) {
             if (pam.fprint.available && pam.fprint.state !== Pam.MaxTries)
-                return Tr.tr("Maximum password attempts reached. Please use fingerprint.");
+                return Tr.tr("已达到最大密码尝试次数。请使用指纹。");
             if (pam.howdy.available && pam.howdy.state !== Pam.MaxTries)
-                return Tr.tr("Maximum password attempts reached. Please use face.");
+                return Tr.tr("已达到最大密码尝试次数。请使用人脸解锁。");
             if (pam.fprint.available || pam.howdy.available)
-                return Tr.tr("Maximum attempts for all authentication methods reached.");
-            return Tr.tr("Maximum password attempts reached.");
+                return Tr.tr("已达到所有身份验证方法的最大尝试次数。");
+            return Tr.tr("已达到最大密码尝试次数。");
         }
         if (pam.fprint.state === Pam.MaxTries)
-            return Tr.tr("Maximum fingerprint attempts reached. Please use password.");
+            return Tr.tr("已达到最大指纹尝试次数。请使用密码。");
         if (pam.howdy.state === Pam.MaxTries)
-            return Tr.tr("Maximum face attempts reached. Please use password.");
+            return Tr.tr("已达到最大面部尝试次数。请使用密码。");
 
         return "";
     }
@@ -72,23 +72,23 @@ Item {
         if (Hypr.kbLayout !== Hypr.defaultKbLayout) {
             if (Hypr.capsLock && Hypr.numLock)
                 // TRANSLATORS: %1 = the active keyboard layout name, e.g. "English (US)"
-                return Tr.tr("Caps lock and Num lock are ON.\nKeyboard layout: %1").arg(Hypr.kbLayoutFull);
+                return Tr.tr("大写锁定和数字锁定已开启。\n键盘布局：%1").arg(Hypr.kbLayoutFull);
             if (Hypr.capsLock)
                 // TRANSLATORS: %1 = the active keyboard layout name, e.g. "English (US)"
-                return Tr.tr("Caps lock is ON. Keyboard layout: %1").arg(Hypr.kbLayoutFull);
+                return Tr.tr("大写锁定已开启。键盘布局：%1").arg(Hypr.kbLayoutFull);
             if (Hypr.numLock)
                 // TRANSLATORS: %1 = the active keyboard layout name, e.g. "English (US)"
-                return Tr.tr("Num lock is ON. Keyboard layout: %1").arg(Hypr.kbLayoutFull);
+                return Tr.tr("数字锁定已开启。键盘布局：%1").arg(Hypr.kbLayoutFull);
             // TRANSLATORS: %1 = the active keyboard layout name, e.g. "English (US)"
-            return Tr.tr("Keyboard layout: %1").arg(Hypr.kbLayoutFull);
+            return Tr.tr("键盘布局：%1").arg(Hypr.kbLayoutFull);
         }
 
         if (Hypr.capsLock && Hypr.numLock)
-            return Tr.tr("Caps lock and Num lock are ON.");
+            return Tr.tr("大写锁定和数字锁定已开启。");
         if (Hypr.capsLock)
-            return Tr.tr("Caps lock is ON.");
+            return Tr.tr("大写锁定已开启。");
         if (Hypr.numLock)
-            return Tr.tr("Num lock is ON.");
+            return Tr.tr("数字锁定已开启。");
 
         return "";
     }

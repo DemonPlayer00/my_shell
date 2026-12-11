@@ -8,7 +8,7 @@ import qs.modules.nexus.common
 PageBase {
     id: root
 
-    title: Tr.tr("Clock")
+    title: Tr.tr("时钟")
     isSubPage: true
 
     ColumnLayout {
@@ -19,26 +19,26 @@ PageBase {
 
         ToggleRow {
             first: true
-            text: Tr.trCtx("Background", "taskbar clock: draw a background behind the clock")
+            text: Tr.trCtx("背景", "taskbar clock: draw a background behind the clock")
             checked: Config.bar.clock.background
             onToggled: GlobalConfig.bar.clock.background = checked
         }
 
         ToggleRow {
-            text: Tr.tr("Show date")
+            text: Tr.tr("显示日期")
             checked: Config.bar.clock.showDate
             onToggled: GlobalConfig.bar.clock.showDate = checked
         }
 
         ToggleRow {
-            text: Tr.tr("Show icon")
+            text: Tr.tr("显示图标")
             checked: Config.bar.clock.showIcon
             onToggled: GlobalConfig.bar.clock.showIcon = checked
         }
 
         ToggleRow {
             last: true
-            text: Tr.tr("Show seconds")
+            text: Tr.tr("显示秒数")
             checked: Config.bar.clock.showSeconds
             onToggled: GlobalConfig.bar.clock.showSeconds = checked
         }

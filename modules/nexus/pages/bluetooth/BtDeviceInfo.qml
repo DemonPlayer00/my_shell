@@ -24,10 +24,10 @@ PageBase {
             return "";
         if (connected && device.batteryAvailable)
             // TRANSLATORS: %1 = battery level, already formatted as a percentage
-            return Tr.trCtx("Connected • %1", "bluetooth device state with battery").arg(Strings.percentOne(device.battery));
+            return Tr.trCtx("已连接 • %1", "bluetooth device state with battery").arg(Strings.percentOne(device.battery));
         if (connected)
-            return Tr.trCtx("Connected", "bluetooth device state");
-        return device.bonded ? Tr.trCtx("Paired", "bluetooth device state") : Tr.trCtx("Not paired", "bluetooth device state");
+            return Tr.trCtx("已连接", "bluetooth device state");
+        return device.bonded ? Tr.trCtx("配对", "bluetooth device state") : Tr.trCtx("未配对", "bluetooth device state");
     }
 
     onDeviceChanged: {
@@ -36,7 +36,7 @@ PageBase {
             nState.closeSubPage();
     }
 
-    title: device?.name ?? Tr.trCtx("Device", "unnamed bluetooth device")
+    title: device?.name ?? Tr.trCtx("设备", "unnamed bluetooth device")
     isSubPage: true
 
     ColumnLayout {
@@ -85,7 +85,7 @@ PageBase {
 
                     StyledText {
                         Layout.alignment: Qt.AlignHCenter
-                        text: Tr.trCtx("Forget", "button")
+                        text: Tr.trCtx("忘记", "button")
                         color: forgetBtn.onColour
                     }
                 }
@@ -140,7 +140,7 @@ PageBase {
 
                         StyledText {
                             Layout.alignment: Qt.AlignHCenter
-                            text: root.connected ? Tr.trCtx("Disconnect", "button") : Tr.trCtx("Connect", "button")
+                            text: root.connected ? Tr.trCtx("断开", "button") : Tr.trCtx("连接", "button")
                             color: connectBtn.inactiveOnColour
                             animate: true
                         }
@@ -153,8 +153,8 @@ PageBase {
         ToggleRow {
             verticalPadding: Tokens.padding.large
             first: true
-            text: Tr.trCtx("Trusted", "bluetooth device state")
-            subtext: Tr.tr("Allow this device to connect automatically")
+            text: Tr.trCtx("值得信赖", "bluetooth device state")
+            subtext: Tr.tr("允许该设备自动连接")
             checked: root.device?.trusted ?? false
             onToggled: {
                 if (root.device)
@@ -164,8 +164,8 @@ PageBase {
 
         ToggleRow {
             verticalPadding: Tokens.padding.large
-            text: Tr.trCtx("Blocked", "bluetooth device state")
-            subtext: Tr.tr("Prevent this device from connecting")
+            text: Tr.trCtx("被阻止", "bluetooth device state")
+            subtext: Tr.tr("阻止该设备连接")
             checked: root.device?.blocked ?? false
             onToggled: {
                 if (root.device)
@@ -176,8 +176,8 @@ PageBase {
         ToggleRow {
             verticalPadding: Tokens.padding.large
             last: true
-            text: Tr.tr("Wake allowed")
-            subtext: Tr.tr("Allow this device to wake the system")
+            text: Tr.tr("允许唤醒")
+            subtext: Tr.tr("允许该设备唤醒系统")
             checked: root.device?.wakeAllowed ?? false
             onToggled: {
                 if (root.device)
@@ -207,11 +207,11 @@ PageBase {
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: Tr.tr("Battery")
+                        text: Tr.tr("电池")
                     }
 
                     StyledText {
-                        text: root.device?.batteryAvailable ? Strings.percentOne(root.device.battery) : Tr.trCtx("Unavailable", "bluetooth device state")
+                        text: root.device?.batteryAvailable ? Strings.percentOne(root.device.battery) : Tr.trCtx("不可用", "bluetooth device state")
                         color: Colours.palette.m3outline
                         font: Tokens.font.body.small
                     }
@@ -247,7 +247,7 @@ PageBase {
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: Tr.trCtx("Address", "bluetooth MAC address")
+                    text: Tr.trCtx("地址", "bluetooth MAC address")
                 }
 
                 StyledText {

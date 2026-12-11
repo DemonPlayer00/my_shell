@@ -53,7 +53,7 @@ StyledRect {
         spacing: Tokens.spacing.medium
 
         StyledText {
-            text: Tr.tr("Quick toggles")
+            text: Tr.tr("快速切换")
             font: Tokens.font.body.medium
         }
 

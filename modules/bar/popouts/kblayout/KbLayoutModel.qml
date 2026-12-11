@@ -112,7 +112,7 @@ Item {
             return;
 
         if (layoutsModel.count > 4) {
-            Toaster.toast(Tr.tr("Keyboard layout limit"), Tr.tr("XKB supports only 4 layouts at a time"), "warning");
+            Toaster.toast(Tr.tr("键盘布局限制"), Tr.tr("XKB 一次仅支持 4 个布局"), "warning");
         }
     }
 

@@ -12,7 +12,7 @@ import qs.modules.nexus.common
 PageBase {
     id: root
 
-    title: Tr.tr("All networks")
+    title: Tr.tr("所有网络")
     isSubPage: true
     flickable.bottomMargin: Tokens.padding.extraExtraLarge * 2 // Extra scrolling space at the bottom
 
@@ -48,7 +48,7 @@ PageBase {
                 spacing: Tokens.spacing.extraSmall / 2
 
                 StyledText {
-                    text: Tr.trCtx("Filters", "network filter heading")
+                    text: Tr.trCtx("过滤器", "network filter heading")
                     font: Tokens.font.title.small
                 }
 
@@ -63,7 +63,7 @@ PageBase {
                         return Nmcli.hasSavedProfile(ap.ssid);
                     }
 
-                    text: Tr.trCtx("Saved", "network filter")
+                    text: Tr.trCtx("已保存", "network filter")
                     topLeftRadius: pressed ? pressedRadius : implicitHeight / 2
                     bottomLeftRadius: pressed ? pressedRadius : implicitHeight / 2
 
@@ -87,7 +87,7 @@ PageBase {
                         return ap.security !== "none";
                     }
 
-                    text: Tr.trCtx("Secured", "network filter")
+                    text: Tr.trCtx("有担保", "network filter")
                 }
 
                 FilterButton {
@@ -97,7 +97,7 @@ PageBase {
                         return ap.frequency >= 4900 && ap.frequency <= 5900;
                     }
 
-                    text: Tr.trCtx("5 GHz", "network filter")
+                    text: Tr.trCtx("5GHz", "network filter")
                 }
 
                 FilterButton {
@@ -107,7 +107,7 @@ PageBase {
                         return ap.frequency >= 2400 && ap.frequency <= 2500;
                     }
 
-                    text: Tr.trCtx("2.4 GHz", "network filter")
+                    text: Tr.trCtx("2.4GHz", "network filter")
                     topRightRadius: pressed ? pressedRadius : implicitHeight / 2
                     bottomRightRadius: pressed ? pressedRadius : implicitHeight / 2
 

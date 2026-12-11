@@ -16,7 +16,7 @@ import qs.modules.nexus.common
 PageBase {
     id: root
 
-    title: Tr.tr("Apps")
+    title: Tr.tr("应用程序")
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -27,27 +27,27 @@ PageBase {
         // Default applications
         SectionHeader {
             first: true
-            text: Tr.tr("Default applications")
+            text: Tr.tr("默认应用程序")
         }
 
         DefaultRow {
             first: true
             icon: "terminal"
-            label: Tr.trCtx("Terminal", "default app category")
+            label: Tr.trCtx("终端", "default app category")
             status: GlobalConfig.general.apps.terminal.join(" ")
             onSelected: app => GlobalConfig.general.apps.terminal = app.command
         }
 
         DefaultRow {
             icon: "volume_up"
-            label: Tr.trCtx("Audio", "default app category")
+            label: Tr.trCtx("声音的", "default app category")
             status: GlobalConfig.general.apps.audio.join(" ")
             onSelected: app => GlobalConfig.general.apps.audio = app.command
         }
 
         DefaultRow {
             icon: "play_circle"
-            label: Tr.trCtx("Media playback", "default app category")
+            label: Tr.trCtx("媒体播放", "default app category")
             status: GlobalConfig.general.apps.playback.join(" ")
             onSelected: app => GlobalConfig.general.apps.playback = app.command
         }
@@ -55,22 +55,22 @@ PageBase {
         DefaultRow {
             last: true
             icon: "folder"
-            label: Tr.trCtx("File manager", "default app category")
+            label: Tr.trCtx("文件管理器", "default app category")
             status: GlobalConfig.general.apps.explorer.join(" ")
             onSelected: app => GlobalConfig.general.apps.explorer = app.command
         }
 
         // Library
         SectionHeader {
-            text: Tr.trCtx("Library", "app library")
+            text: Tr.trCtx("图书馆", "app library")
         }
 
         NavRow {
             first: true
             last: true
             icon: "apps"
-            text: Tr.tr("All apps")
-            subtext: Tr.tr("Browse installed apps, set favourites and hidden")
+            text: Tr.tr("所有应用程序")
+            subtext: Tr.tr("浏览已安装的应用程序、设置收藏夹和隐藏")
             onClicked: root.nState.openSubPage(1)
         }
     }

@@ -67,7 +67,7 @@ Item {
             anchors.leftMargin: Tokens.spacing.extraSmall
 
             // TRANSLATORS: the count itself is rendered separately, immediately to the left
-            text: root.notifCount > 0 ? Tr.trCtxN("notification", "notifications", root.notifCount, "notification count label, number shown separately") : Tr.tr("Notifications")
+            text: root.notifCount > 0 ? Tr.trCtxN("通知", "通知", root.notifCount, "notification count label, number shown separately") : Tr.tr("通知")
             color: Colours.palette.m3outline
             font: Tokens.font.label.large
             elide: Text.ElideRight
@@ -110,7 +110,7 @@ Item {
 
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
-                    text: Tr.tr("All up to date!")
+                    text: Tr.tr("暂无新通知")
                     color: Colours.palette.m3outlineVariant
                     font: Tokens.font.headline.builders.small.width(90).build()
                 }

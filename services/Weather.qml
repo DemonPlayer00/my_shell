@@ -23,7 +23,7 @@ Singleton {
     property string pendingCoords
 
     readonly property string icon: cc ? Icons.getWeatherIcon(cc.weatherCode) : "cloud_alert"
-    readonly property string description: cc ? getWeatherCondition(cc.weatherCode) : Tr.tr("No weather")
+    readonly property string description: cc ? getWeatherCondition(cc.weatherCode) : Tr.tr("无天气数据")
     readonly property string temp: formatTemp(cc?.tempC)
     readonly property string feelsLike: formatTemp(cc?.feelsLikeC)
     readonly property int humidity: cc?.humidity ?? 0
@@ -189,7 +189,7 @@ Singleton {
                 geo = JSON.parse(text).features?.[0]?.properties.geocoding;
             } catch (error) {
                 console.warn(lc, `Unable to parse response from nominatim: ${error}`);
-                city = Tr.trCtx("Unknown city", "weather location unavailable");
+                city = Tr.trCtx("未知城市", "weather location unavailable");
                 return;
             }
 
@@ -203,10 +203,10 @@ Singleton {
             }
 
             console.warn(lc, "No locality in nominatim response");
-            city = Tr.trCtx("Unknown city", "weather location unavailable");
+            city = Tr.trCtx("未知城市", "weather location unavailable");
         }, error => {
             console.warn(lc, `Nominatim request failed: ${error}`);
-            city = Tr.trCtx("Unknown city", "weather location unavailable");
+            city = Tr.trCtx("未知城市", "weather location unavailable");
         }, nominatimHeaders);
     }
 
@@ -293,36 +293,36 @@ Singleton {
 
     function getWeatherCondition(code: string): string {
         const conditions = {
-            "0": Tr.tr("Clear"),
-            "1": Tr.tr("Clear"),
-            "2": Tr.tr("Partly cloudy"),
-            "3": Tr.tr("Overcast"),
-            "45": Tr.tr("Fog"),
-            "48": Tr.tr("Fog"),
-            "51": Tr.tr("Drizzle"),
-            "53": Tr.tr("Drizzle"),
-            "55": Tr.tr("Drizzle"),
-            "56": Tr.tr("Freezing drizzle"),
-            "57": Tr.tr("Freezing drizzle"),
-            "61": Tr.tr("Light rain"),
-            "63": Tr.tr("Rain"),
-            "65": Tr.tr("Heavy rain"),
-            "66": Tr.tr("Light rain"),
-            "67": Tr.tr("Heavy rain"),
-            "71": Tr.tr("Light snow"),
-            "73": Tr.tr("Snow"),
-            "75": Tr.tr("Heavy snow"),
-            "77": Tr.tr("Snow"),
-            "80": Tr.tr("Light rain"),
-            "81": Tr.tr("Rain"),
-            "82": Tr.tr("Heavy rain"),
-            "85": Tr.tr("Light snow showers"),
-            "86": Tr.tr("Heavy snow showers"),
-            "95": Tr.tr("Thunderstorm"),
-            "96": Tr.tr("Thunderstorm with hail"),
-            "99": Tr.tr("Thunderstorm with hail")
+            "0": Tr.tr("清除"),
+            "1": Tr.tr("清除"),
+            "2": Tr.tr("多云"),
+            "3": Tr.tr("灰蒙蒙"),
+            "45": Tr.tr("多雾路段"),
+            "48": Tr.tr("多雾路段"),
+            "51": Tr.tr("细雨"),
+            "53": Tr.tr("细雨"),
+            "55": Tr.tr("细雨"),
+            "56": Tr.tr("冻毛毛雨"),
+            "57": Tr.tr("冻毛毛雨"),
+            "61": Tr.tr("小雨"),
+            "63": Tr.tr("雨"),
+            "65": Tr.tr("大雨"),
+            "66": Tr.tr("小雨"),
+            "67": Tr.tr("大雨"),
+            "71": Tr.tr("小雪"),
+            "73": Tr.tr("雪"),
+            "75": Tr.tr("大雪"),
+            "77": Tr.tr("雪"),
+            "80": Tr.tr("小雨"),
+            "81": Tr.tr("雨"),
+            "82": Tr.tr("大雨"),
+            "85": Tr.tr("小阵雪"),
+            "86": Tr.tr("大阵雪"),
+            "95": Tr.tr("雷雨"),
+            "96": Tr.tr("雷雨夹冰雹"),
+            "99": Tr.tr("雷雨夹冰雹")
         };
-        return conditions[code] || Tr.trCtx("Unknown", "weather condition");
+        return conditions[code] || Tr.trCtx("未知", "weather condition");
     }
 
     onLocChanged: fetchWeatherData()

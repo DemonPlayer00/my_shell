@@ -168,13 +168,13 @@ Loader {
                 spacing: Tokens.spacing.medium
 
                 StyledText {
-                    text: Tr.tr("Delete recording?")
+                    text: Tr.tr("删除录像？")
                     font: Tokens.font.body.large
                 }
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: Tr.tr("Recording '%1' will be permanently deleted.").arg(deleteConfirmation.path)
+                    text: Tr.tr("录像“%1”将被永久删除。").arg(deleteConfirmation.path)
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.body.small
                     wrapMode: Text.WrapAtWordBoundaryOrAnywhere
@@ -186,13 +186,13 @@ Loader {
                     spacing: Tokens.spacing.medium
 
                     TextButton {
-                        text: Tr.trCtx("Cancel", "button")
+                        text: Tr.trCtx("取消", "button")
                         type: TextButton.Text
                         onClicked: root.props.recordingConfirmDelete = ""
                     }
 
                     TextButton {
-                        text: Tr.trCtx("Delete", "button")
+                        text: Tr.trCtx("删除", "button")
                         type: TextButton.Text
                         onClicked: {
                             CUtils.deleteFile(Qt.resolvedUrl(root.props.recordingConfirmDelete));

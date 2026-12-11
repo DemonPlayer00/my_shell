@@ -17,14 +17,14 @@ ColumnLayout {
     Label {
         Layout.topMargin: Tokens.padding.extraLargeIncreased
 
-        text: root.client?.title ?? Tr.tr("No active client")
+        text: root.client?.title ?? Tr.tr("无活跃客户")
         wrapMode: Text.WrapAtWordBoundaryOrAnywhere
 
         font: Tokens.font.body.builders.large.weight(Font.Medium).build()
     }
 
     Label {
-        text: root.client?.lastIpcObject.class ?? Tr.tr("No active client")
+        text: root.client?.lastIpcObject.class ?? Tr.tr("无活跃客户")
         color: Colours.palette.m3tertiary
 
         font: Tokens.font.body.large
@@ -46,8 +46,8 @@ ColumnLayout {
         text: {
             const addr = root.client?.address;
             if (addr)
-                return Tr.trCtx("Address: %1", "window address").arg(`0x${addr}`);
-            return Tr.trCtx("Address: unknown", "window address");
+                return Tr.trCtx("地址：%1", "window address").arg(`0x${addr}`);
+            return Tr.trCtx("地址：未知", "window address");
         }
         color: Colours.palette.m3primary
     }
@@ -55,20 +55,20 @@ ColumnLayout {
     Detail {
         icon: "location_searching"
         // TRANSLATORS: %1/%2 = x and y position in pixels
-        text: Tr.tr("Position: %1, %2").arg(root.client?.lastIpcObject.at[0] ?? -1).arg(root.client?.lastIpcObject.at[1] ?? -1)
+        text: Tr.tr("位置：%1、%2").arg(root.client?.lastIpcObject.at[0] ?? -1).arg(root.client?.lastIpcObject.at[1] ?? -1)
     }
 
     Detail {
         icon: "resize"
         // TRANSLATORS: %1/%2 = width and height in pixels; the x is a multiplication sign
-        text: Tr.tr("Size: %1 x %2").arg(root.client?.lastIpcObject.size[0] ?? -1).arg(root.client?.lastIpcObject.size[1] ?? -1)
+        text: Tr.tr("尺寸：%1 × %2").arg(root.client?.lastIpcObject.size[0] ?? -1).arg(root.client?.lastIpcObject.size[1] ?? -1)
         color: Colours.palette.m3tertiary
     }
 
     Detail {
         icon: "workspaces"
         // TRANSLATORS: %1 = workspace name, %2 = workspace id
-        text: Tr.tr("Workspace: %1 (%2)").arg(root.client?.workspace.name ?? -1).arg(root.client?.workspace.id ?? -1)
+        text: Tr.tr("工作区：%1 (%2)").arg(root.client?.workspace.name ?? -1).arg(root.client?.workspace.id ?? -1)
         color: Colours.palette.m3secondary
     }
 
@@ -78,8 +78,8 @@ ColumnLayout {
             const mon = root.client?.monitor;
             if (mon)
                 // TRANSLATORS: %1 = monitor name, %2 = monitor id, %3/%4 = x/y position in pixels
-                return Tr.tr("Monitor: %1 (%2) at %3, %4").arg(mon.name).arg(mon.id).arg(mon.x).arg(mon.y);
-            return Tr.tr("Monitor: unknown");
+                return Tr.tr("显示器：%1 (%2) 在 %3、%4").arg(mon.name).arg(mon.id).arg(mon.x).arg(mon.y);
+            return Tr.tr("显示器：未知");
         }
     }
 
@@ -88,8 +88,8 @@ ColumnLayout {
         text: {
             const title = root.client?.lastIpcObject.initialTitle;
             if (title)
-                return Tr.tr("Initial title: %1").arg(title);
-            return Tr.tr("Initial title: unknown");
+                return Tr.tr("初始标题：%1").arg(title);
+            return Tr.tr("初始标题：未知");
         }
         color: Colours.palette.m3tertiary
     }
@@ -99,32 +99,32 @@ ColumnLayout {
         text: {
             const cls = root.client?.lastIpcObject.initialClass;
             if (cls)
-                return Tr.tr("Initial class: %1").arg(cls);
-            return Tr.tr("Initial class: unknown");
+                return Tr.tr("初始类别：%1").arg(cls);
+            return Tr.tr("初始等级：未知");
         }
     }
 
     Detail {
         icon: "account_tree"
         // TRANSLATORS: %1 = process id
-        text: Tr.tr("Process id: %1").arg(String(root.client?.lastIpcObject.pid ?? -1))
+        text: Tr.tr("进程 ID：%1").arg(String(root.client?.lastIpcObject.pid ?? -1))
         color: Colours.palette.m3primary
     }
 
     Detail {
         icon: "picture_in_picture_center"
-        text: root.client?.lastIpcObject.floating ? Tr.tr("Floating: yes") : Tr.tr("Floating: no")
+        text: root.client?.lastIpcObject.floating ? Tr.tr("浮动：是") : Tr.tr("浮动：无")
         color: Colours.palette.m3secondary
     }
 
     Detail {
         icon: "gradient"
-        text: root.client?.lastIpcObject.xwayland ? Tr.tr("Xwayland: yes") : Tr.tr("Xwayland: no")
+        text: root.client?.lastIpcObject.xwayland ? Tr.tr("Xwayland：是") : Tr.tr("西韦兰：没有")
     }
 
     Detail {
         icon: "keep"
-        text: root.client?.lastIpcObject.pinned ? Tr.tr("Pinned: yes") : Tr.tr("Pinned: no")
+        text: root.client?.lastIpcObject.pinned ? Tr.tr("已固定：是的") : Tr.tr("已固定：无")
         color: Colours.palette.m3secondary
     }
 
@@ -133,12 +133,12 @@ ColumnLayout {
         text: {
             const fs = root.client?.lastIpcObject.fullscreen;
             if (fs === 0)
-                return Tr.tr("Fullscreen state: off");
+                return Tr.tr("全屏状态：关闭");
             if (fs === 1)
-                return Tr.tr("Fullscreen state: maximised");
+                return Tr.tr("全屏状态：最大化");
             if (fs !== undefined)
-                return Tr.tr("Fullscreen state: on");
-            return Tr.tr("Fullscreen state: unknown");
+                return Tr.tr("全屏状态：开启");
+            return Tr.tr("全屏状态：未知");
         }
         color: Colours.palette.m3tertiary
     }

@@ -20,16 +20,16 @@ QtObject {
     property int ageMins: 0
     readonly property string timeStr: {
         if (ageMins < 1)
-            return Tr.tr("now");
+            return Tr.tr("现在");
 
         const h = Math.floor(ageMins / 60);
         const d = Math.floor(h / 24);
 
         if (d > 0)
-            return Tr.trCtx("%1d", "abbreviated notification age, days").arg(d);
+            return Tr.trCtx("%1天", "abbreviated notification age, days").arg(d);
         if (h > 0)
-            return Tr.trCtx("%1h", "abbreviated notification age, hours").arg(h);
-        return Tr.trCtx("%1m", "abbreviated notification age, minutes").arg(ageMins);
+            return Tr.trCtx("%1小时", "abbreviated notification age, hours").arg(h);
+        return Tr.trCtx("%1分", "abbreviated notification age, minutes").arg(ageMins);
     }
 
     readonly property Timer timeStrTimer: Timer {

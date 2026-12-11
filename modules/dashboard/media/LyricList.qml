@@ -189,7 +189,7 @@ Item {
             }
 
             StyledText {
-                text: Tr.tr("Loading lyrics...")
+                text: Tr.tr("正在加载歌词...")
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.title.medium
             }
@@ -221,7 +221,7 @@ Item {
             }
 
             StyledText {
-                text: Tr.tr("No lyrics found")
+                text: Tr.tr("没有找到歌词")
                 color: Colours.palette.m3outline
                 font: Tokens.font.title.medium
             }

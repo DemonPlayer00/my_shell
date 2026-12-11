@@ -58,7 +58,7 @@ Item {
                 return Colours.palette.m3onSurface;
             }
 
-            text: root.math.length > 0 ? (Qalculator.result ? Tr.trMarked(Qalculator.result) : Tr.tr("Calculating...")) : Tr.tr("Type an expression to calculate")
+            text: root.math.length > 0 ? (Qalculator.result ? Tr.trMarked(Qalculator.result) : Tr.tr("正在计算...")) : Tr.tr("输入要计算的表达式")
             elide: Text.ElideLeft
 
             Layout.fillWidth: true
@@ -93,7 +93,7 @@ Item {
                 anchors.right: icon.left
                 anchors.rightMargin: Tokens.spacing.small
 
-                text: Tr.tr("Open in calculator")
+                text: Tr.tr("在计算器中打开")
                 color: Colours.palette.m3onTertiary
                 font: Tokens.font.label.medium
 

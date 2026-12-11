@@ -22,12 +22,12 @@ ColumnLayout {
     StyledText {
         Layout.topMargin: Tokens.padding.medium
         Layout.rightMargin: Tokens.padding.extraSmall
-        text: Tr.tr("Bluetooth")
+        text: Tr.tr("蓝牙")
         font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
     }
 
     Toggle {
-        label: Tr.trCtx("Enabled", "toggle label")
+        label: Tr.trCtx("启用", "toggle label")
         checked: Bluetooth.defaultAdapter?.enabled ?? false // qmllint disable unresolved-type
         toggle.onToggled: {
             const adapter = Bluetooth.defaultAdapter; // qmllint disable unresolved-type
@@ -37,7 +37,7 @@ ColumnLayout {
     }
 
     Toggle {
-        label: Tr.trCtx("Discovering", "bluetooth adapter state")
+        label: Tr.trCtx("发现", "bluetooth adapter state")
         checked: Bluetooth.defaultAdapter?.discovering ?? false // qmllint disable unresolved-type
         toggle.onToggled: {
             const adapter = Bluetooth.defaultAdapter; // qmllint disable unresolved-type
@@ -54,8 +54,8 @@ ColumnLayout {
             const connected = devices.filter(d => d.connected).length;
             if (connected > 0)
                 // TRANSLATORS: %n = total paired devices, %1 = how many of them are connected
-                return Tr.trN("%n device available (%1 connected)", "%n devices available (%1 connected)", devices.length).arg(connected);
-            return Tr.trN("%n device available", "%n devices available", devices.length);
+                return Tr.trN("%n 台设备可用（%1 已连接）", "%n 台设备可用（%1 已连接）", devices.length).arg(connected);
+            return Tr.trN("%n 个设备可用", "%n 个设备可用", devices.length);
         }
         color: Colours.palette.m3onSurfaceVariant
         font: Tokens.font.body.small
@@ -178,7 +178,7 @@ ColumnLayout {
         inactiveColour: Colours.palette.m3primaryContainer
         inactiveOnColour: Colours.palette.m3onPrimaryContainer
         verticalPadding: Tokens.padding.extraSmall
-        text: Tr.tr("Open settings")
+        text: Tr.tr("打开设置")
         icon: "settings"
 
         onClicked: root.popouts.detachRequested("bluetooth")

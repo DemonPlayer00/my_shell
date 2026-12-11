@@ -115,12 +115,12 @@ Item {
 
                     StyledText {
                         Layout.alignment: Qt.AlignHCenter
-                        text: Tr.tr("Nothing playing")
+                        text: Tr.tr("没什么玩的")
                         font: Tokens.font.headline.medium
                     }
 
                     StyledText {
-                        text: Tr.tr("Play something for it to show up here!")
+                        text: Tr.tr("播放一些东西让它出现在这里！")
                         color: Colours.palette.m3onSurfaceVariant
                         font: Tokens.font.body.large
                     }

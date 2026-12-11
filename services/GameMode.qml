@@ -30,11 +30,11 @@ Singleton {
         if (enabled) {
             setDynamicConfs();
             if (GlobalConfig.utilities.toasts.gameModeChanged)
-                Toaster.toast(Tr.tr("Game mode enabled"), Tr.tr("Disabled Hyprland animations, blur, gaps and shadows"), "gamepad");
+                Toaster.toast(Tr.tr("游戏模式已启用"), Tr.tr("禁用 Hyprland 动画、模糊、间隙和阴影"), "gamepad");
         } else {
             Hypr.extras.message("reload");
             if (GlobalConfig.utilities.toasts.gameModeChanged)
-                Toaster.toast(Tr.tr("Game mode disabled"), Tr.tr("Hyprland settings restored"), "gamepad");
+                Toaster.toast(Tr.tr("游戏模式已禁用"), Tr.tr("Hyprland 设置已恢复"), "gamepad");
         }
     }
 

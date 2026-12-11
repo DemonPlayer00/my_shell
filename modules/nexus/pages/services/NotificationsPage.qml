@@ -11,11 +11,11 @@ PageBase {
     // Notification fullscreen visibility, ordered to match config::NotifsFullscreen (On, Off)
     readonly property list<MenuItem> notifFullscreenItems: [
         MenuItem {
-            text: Tr.trCtx("On", "show notifications over fullscreen apps")
+            text: Tr.trCtx("在", "show notifications over fullscreen apps")
             icon: "notifications"
         },
         MenuItem {
-            text: Tr.trCtx("Off", "show notifications over fullscreen apps")
+            text: Tr.trCtx("离开", "show notifications over fullscreen apps")
             icon: "notifications_off"
         }
     ]
@@ -23,21 +23,21 @@ PageBase {
     // Toast fullscreen visibility, mapped to GlobalConfig.utilities.toasts.fullscreen
     readonly property list<MenuItem> toastFullscreenItems: [
         MenuItem {
-            text: Tr.trCtx("Off", "show toasts over fullscreen apps")
+            text: Tr.trCtx("关", "show toasts over fullscreen apps")
             icon: "notifications_off"
         },
         MenuItem {
-            text: Tr.trCtx("Important", "show toasts over fullscreen apps: important ones only")
+            text: Tr.trCtx("重要的", "show toasts over fullscreen apps: important ones only")
             icon: "priority_high"
         },
         MenuItem {
-            text: Tr.trCtx("On", "show toasts over fullscreen apps")
+            text: Tr.trCtx("开", "show toasts over fullscreen apps")
             icon: "notifications"
         }
     ]
     readonly property list<string> toastFullscreenValues: ["off", "important", "all"]
 
-    title: Tr.tr("Notifications")
+    title: Tr.tr("通知")
     isSubPage: true
 
     ColumnLayout {
@@ -49,36 +49,36 @@ PageBase {
         // Notifications
         SectionHeader {
             first: true
-            text: Tr.tr("Notifications")
+            text: Tr.tr("通知")
         }
 
         SelectRow {
             first: true
-            label: Tr.tr("Show in fullscreen")
-            subtext: Tr.tr("Whether notifications appear over fullscreen apps")
+            label: Tr.tr("全屏显示")
+            subtext: Tr.tr("是否在全屏应用上方显示通知")
             menuItems: root.notifFullscreenItems
             active: root.notifFullscreenItems[GlobalConfig.notifs.fullscreen]
             onSelected: item => GlobalConfig.notifs.fullscreen = root.notifFullscreenItems.indexOf(item)
         }
 
         ToggleRow {
-            text: Tr.tr("Expire automatically")
-            subtext: Tr.tr("Dismiss notifications after their timeout")
+            text: Tr.tr("自动关闭")
+            subtext: Tr.tr("超时后自动关闭通知")
             checked: GlobalConfig.notifs.expire
             onToggled: GlobalConfig.notifs.expire = checked
         }
 
         ToggleRow {
-            text: Tr.tr("Open expanded")
-            subtext: Tr.tr("Show notifications expanded by default")
+            text: Tr.tr("默认展开")
+            subtext: Tr.tr("默认展开显示通知")
             checked: GlobalConfig.notifs.openExpanded
             onToggled: GlobalConfig.notifs.openExpanded = checked
         }
 
         StepperRow {
-            label: Tr.tr("Default timeout")
+            label: Tr.tr("默认超时")
             // TRANSLATORS: ms is the millisecond unit, leave it untranslated
-            subtext: Tr.tr("Time before a notification dismisses (ms)")
+            subtext: Tr.tr("通知显示时长（毫秒）")
             value: GlobalConfig.notifs.defaultExpireTimeout
             from: 1000
             to: 60000
@@ -88,8 +88,8 @@ PageBase {
 
         StepperRow {
             last: true
-            label: Tr.tr("Group preview count")
-            subtext: Tr.tr("Notifications shown per group before collapsing")
+            label: Tr.tr("组预览计数")
+            subtext: Tr.tr("折叠前按组显示的通知")
             value: GlobalConfig.notifs.groupPreviewNum
             from: 1
             to: 10
@@ -99,13 +99,13 @@ PageBase {
 
         // Toasts
         SectionHeader {
-            text: Tr.tr("Toasts")
+            text: Tr.tr("弹窗通知")
         }
 
         SelectRow {
             first: true
-            label: Tr.tr("Show in fullscreen")
-            subtext: Tr.tr("Whether toasts appear over fullscreen apps")
+            label: Tr.tr("全屏显示")
+            subtext: Tr.tr("弹窗是否出现在全屏应用上")
             menuItems: root.toastFullscreenItems
             active: root.toastFullscreenItems[Math.max(0, root.toastFullscreenValues.indexOf(GlobalConfig.utilities.toasts.fullscreen))]
             onSelected: item => GlobalConfig.utilities.toasts.fullscreen = root.toastFullscreenValues[root.toastFullscreenItems.indexOf(item)]
@@ -113,8 +113,8 @@ PageBase {
 
         StepperRow {
             last: true
-            label: Tr.tr("Visible toasts")
-            subtext: Tr.tr("Maximum number of toasts shown at once")
+            label: Tr.tr("可见的祝酒词")
+            subtext: Tr.tr("同时显示的最大弹窗数")
             value: GlobalConfig.utilities.maxToasts
             from: 1
             to: 10
@@ -124,67 +124,67 @@ PageBase {
 
         // Toast events
         SectionHeader {
-            text: Tr.tr("Toast events")
+            text: Tr.tr("祝酒活动")
         }
 
         ToggleRow {
             first: true
-            text: Tr.tr("Charging changes")
+            text: Tr.tr("收费变更")
             checked: GlobalConfig.utilities.toasts.chargingChanged
             onToggled: GlobalConfig.utilities.toasts.chargingChanged = checked
         }
 
         ToggleRow {
-            text: Tr.tr("Game mode changes")
+            text: Tr.tr("游戏模式改变")
             checked: GlobalConfig.utilities.toasts.gameModeChanged
             onToggled: GlobalConfig.utilities.toasts.gameModeChanged = checked
         }
 
         ToggleRow {
-            text: Tr.tr("Do not disturb changes")
+            text: Tr.tr("免打扰状态变化")
             checked: GlobalConfig.utilities.toasts.dndChanged
             onToggled: GlobalConfig.utilities.toasts.dndChanged = checked
         }
 
         ToggleRow {
-            text: Tr.tr("Audio output changes")
+            text: Tr.tr("音频输出变化")
             checked: GlobalConfig.utilities.toasts.audioOutputChanged
             onToggled: GlobalConfig.utilities.toasts.audioOutputChanged = checked
         }
 
         ToggleRow {
-            text: Tr.tr("Audio input changes")
+            text: Tr.tr("音频输入变化")
             checked: GlobalConfig.utilities.toasts.audioInputChanged
             onToggled: GlobalConfig.utilities.toasts.audioInputChanged = checked
         }
 
         ToggleRow {
-            text: Tr.tr("Caps lock changes")
+            text: Tr.tr("大写锁定更改")
             checked: GlobalConfig.utilities.toasts.capsLockChanged
             onToggled: GlobalConfig.utilities.toasts.capsLockChanged = checked
         }
 
         ToggleRow {
-            text: Tr.tr("Num lock changes")
+            text: Tr.tr("数字锁定更改")
             checked: GlobalConfig.utilities.toasts.numLockChanged
             onToggled: GlobalConfig.utilities.toasts.numLockChanged = checked
         }
 
         ToggleRow {
-            text: Tr.tr("Keyboard layout changes")
+            text: Tr.tr("键盘布局更改")
             checked: GlobalConfig.utilities.toasts.kbLayoutChanged
             onToggled: GlobalConfig.utilities.toasts.kbLayoutChanged = checked
         }
 
         ToggleRow {
-            text: Tr.tr("VPN changes")
+            text: Tr.tr("VPN 变化")
             checked: GlobalConfig.utilities.toasts.vpnChanged
             onToggled: GlobalConfig.utilities.toasts.vpnChanged = checked
         }
 
         ToggleRow {
             last: true
-            text: Tr.tr("Now playing")
+            text: Tr.tr("正在播放")
             checked: GlobalConfig.utilities.toasts.nowPlaying
             onToggled: GlobalConfig.utilities.toasts.nowPlaying = checked
         }

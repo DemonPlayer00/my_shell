@@ -96,7 +96,7 @@ PageBase {
         });
     }
 
-    title: root.device?.connection || root.ifaceName || Tr.tr("Ethernet")
+    title: root.device?.connection || root.ifaceName || Tr.tr("以太网")
     isSubPage: true
 
     Component.onCompleted: {
@@ -152,7 +152,7 @@ PageBase {
 
                     StyledText {
                         Layout.alignment: Qt.AlignHCenter
-                        text: root.device?.connected ? Tr.tr("Disconnect") : Tr.tr("Connect")
+                        text: root.device?.connected ? Tr.tr("断开连接") : Tr.tr("连接")
                         color: connectBtn.onColour
                     }
                 }
@@ -162,45 +162,45 @@ PageBase {
         // ---- Connection info ------------------------------------------------
         SectionHeader {
             first: true
-            text: Tr.tr("Connection")
+            text: Tr.tr("联系")
         }
 
         InfoRow {
             first: true
             icon: "link"
-            label: Tr.tr("Status")
-            value: root.device?.connected ? Tr.trCtx("Connected", "ethernet link state") : Tr.trCtx("Not connected", "ethernet link state")
+            label: Tr.tr("地位")
+            value: root.device?.connected ? Tr.trCtx("已连接", "ethernet link state") : Tr.trCtx("未连接", "ethernet link state")
         }
 
         InfoRow {
             icon: "settings_ethernet"
-            label: Tr.trCtx("Interface", "network interface")
+            label: Tr.trCtx("界面", "network interface")
             value: root.ifaceName || "—"
         }
 
         InfoRow {
             icon: "speed"
-            label: Tr.tr("Speed")
+            label: Tr.tr("速度")
             visible: Nmcli.ethernetSpeed.length > 0
             value: Nmcli.ethernetSpeed
         }
 
         InfoRow {
             icon: "lan"
-            label: Tr.tr("IP address")
+            label: Tr.tr("IP 地址")
             value: root.details?.ipAddress || "—"
         }
 
         InfoRow {
             icon: "router"
-            label: Tr.tr("Gateway")
+            label: Tr.tr("网关")
             value: root.details?.gateway || "—"
         }
 
         InfoRow {
             last: true
             icon: "memory"
-            label: Tr.tr("MAC address")
+            label: Tr.tr("MAC 地址")
             value: root.details?.macAddress || "—"
         }
 
@@ -215,8 +215,8 @@ PageBase {
             Layout.fillWidth: true
             first: true
             last: root.ipMethod === "auto"
-            label: Tr.tr("IP assignment")
-            fallbackText: Tr.tr("Automatic (DHCP)")
+            label: Tr.tr("IP 分配")
+            fallbackText: Tr.tr("自动（DHCP）")
             fallbackIcon: "lan"
 
             menuItems: [autoItem, autoDnsItem, manualItem]
@@ -227,21 +227,21 @@ PageBase {
                 id: autoItem
 
                 icon: "lan"
-                text: Tr.tr("Automatic (DHCP)")
+                text: Tr.tr("自动（DHCP）")
             }
 
             MenuItem {
                 id: autoDnsItem
 
                 icon: "dns"
-                text: Tr.tr("Automatic, DNS only")
+                text: Tr.tr("自动，仅 DNS")
             }
 
             MenuItem {
                 id: manualItem
 
                 icon: "edit"
-                text: Tr.trCtx("Manual", "ip configuration method")
+                text: Tr.trCtx("手动", "ip configuration method")
             }
         }
 
@@ -256,10 +256,10 @@ PageBase {
 
                 Layout.fillWidth: true
                 visible: root.ipMethod === "manual"
-                placeholderText: Tr.tr("Address (CIDR)")
+                placeholderText: Tr.tr("地址（CIDR）")
                 leadingIcon: "router"
-                supportingText: Tr.tr("IP and prefix, e.g. 192.168.1.50/24")
-                errorText: Tr.tr("Enter a valid address in CIDR notation")
+                supportingText: Tr.tr("IP 和前缀，例如 192.168.1.50/24")
+                errorText: Tr.tr("输入有效的 CIDR 地址")
                 inputMethodHints: Qt.ImhNoPredictiveText
                 validate: /^(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\/(?:3[0-2]|[12]?\d)$/
             }
@@ -269,9 +269,9 @@ PageBase {
 
                 Layout.fillWidth: true
                 visible: root.ipMethod === "manual"
-                placeholderText: Tr.tr("Gateway")
+                placeholderText: Tr.tr("网关")
                 leadingIcon: "exit_to_app"
-                errorText: Tr.tr("Enter a valid gateway address")
+                errorText: Tr.tr("输入有效的网关地址")
                 inputMethodHints: Qt.ImhNoPredictiveText
                 validate: /^$|^(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)$/
             }
@@ -280,10 +280,10 @@ PageBase {
                 id: dnsField
 
                 Layout.fillWidth: true
-                placeholderText: Tr.tr("DNS servers")
+                placeholderText: Tr.tr("DNS 服务器")
                 leadingIcon: "dns"
-                supportingText: Tr.tr("Comma-separated")
-                errorText: Tr.tr("Enter valid DNS server addresses")
+                supportingText: Tr.tr("逗号分隔")
+                errorText: Tr.tr("输入有效的 DNS 服务器地址")
                 inputMethodHints: Qt.ImhNoPredictiveText
                 validate: /^$|^\s*(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?:\s*,\s*(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d))*\s*$/
             }
@@ -338,7 +338,7 @@ PageBase {
                     id: applyTextComp
 
                     StyledText {
-                        text: Tr.tr("Apply")
+                        text: Tr.tr("申请")
                         color: applyBtn.onColour
                         animate: true
                     }

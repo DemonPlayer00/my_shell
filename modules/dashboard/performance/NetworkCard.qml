@@ -38,7 +38,7 @@ StyledRect {
             }
 
             StyledText {
-                text: Tr.tr("Network")
+                text: Tr.tr("网络")
                 font: Tokens.font.title.medium
             }
         }
@@ -94,7 +94,7 @@ StyledRect {
             // "Collecting data" placeholder
             StyledText {
                 anchors.centerIn: parent
-                text: Tr.tr("Collecting data...")
+                text: Tr.tr("正在收集数据...")
                 font: Tokens.font.body.small
                 color: Colours.palette.m3outline
                 visible: NetworkUsage.downloadBuffer.count < 2
@@ -113,7 +113,7 @@ StyledRect {
             }
 
             StyledText {
-                text: Tr.trCtx("Download", "network throughput")
+                text: Tr.trCtx("下载", "network throughput")
                 font: Tokens.font.body.small
                 color: Colours.palette.m3onSurfaceVariant
             }
@@ -141,7 +141,7 @@ StyledRect {
             }
 
             StyledText {
-                text: Tr.trCtx("Upload", "network throughput")
+                text: Tr.trCtx("上传", "network throughput")
                 font: Tokens.font.body.small
                 color: Colours.palette.m3onSurfaceVariant
             }
@@ -169,7 +169,7 @@ StyledRect {
             }
 
             StyledText {
-                text: Tr.trCtx("Total", "total network data transferred")
+                text: Tr.trCtx("全部的", "total network data transferred")
                 font: Tokens.font.body.small
                 color: Colours.palette.m3onSurfaceVariant
             }

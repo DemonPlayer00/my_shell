@@ -14,7 +14,7 @@ import qs.modules.nexus.common
 PageBase {
     id: root
 
-    title: Tr.tr("App volumes")
+    title: Tr.tr("应用程序音量")
     isSubPage: true
 
     ColumnLayout {
@@ -27,7 +27,7 @@ PageBase {
             Layout.fillWidth: true
             Layout.leftMargin: Tokens.padding.small
             Layout.bottomMargin: Tokens.spacing.medium
-            text: Tr.tr("Adjust the volume of individual apps currently playing audio.")
+            text: Tr.tr("调整当前播放音频的各个应用程序的音量。")
             color: Colours.palette.m3outline
             font: Tokens.font.body.small
             wrapMode: Text.WordWrap
@@ -40,7 +40,7 @@ PageBase {
             last: true
             showList: true
             placeholderIcon: "music_off"
-            placeholderText: Tr.tr("No apps playing audio")
+            placeholderText: Tr.tr("没有应用程序播放音频")
             color: list.count === 0 ? Colours.tPalette.m3surfaceContainer : "transparent"
             list.spacing: Tokens.spacing.extraSmall / 2
 

@@ -76,7 +76,7 @@ StyledClippingRect {
 
         StyledText {
             Layout.fillWidth: true
-            text: Tr.tr("Battery")
+            text: Tr.tr("电池")
             color: contents.textColour
             font: Tokens.font.body.medium
         }
@@ -89,10 +89,10 @@ StyledClippingRect {
             Layout.alignment: Qt.AlignRight
             text: {
                 if (UPower.displayDevice.state === UPowerDeviceState.FullyCharged)
-                    return Tr.trCtx("Full", "battery state");
+                    return Tr.trCtx("满的", "battery state");
 
                 if (contents.charging)
-                    return Tr.trCtx("Charging", "battery state");
+                    return Tr.trCtx("收费", "battery state");
 
                 const s = UPower.displayDevice.timeToEmpty;
                 if (s === 0)
@@ -102,10 +102,10 @@ StyledClippingRect {
                 const min = Math.floor((s % 3600) / 60);
                 if (hr > 0)
                     // TRANSLATORS: %1 = hours, %2 = minutes
-                    return Tr.trCtx("%1h %2m", "battery time remaining").arg(hr).arg(min);
+                    return Tr.trCtx("%1小时 %2米", "battery time remaining").arg(hr).arg(min);
 
                 // TRANSLATORS: %1 = minutes
-                return Tr.trCtx("%1m", "battery time remaining").arg(min);
+                return Tr.trCtx("%1米", "battery time remaining").arg(min);
             }
             color: contents.subTextColour
             font: Tokens.font.body.small

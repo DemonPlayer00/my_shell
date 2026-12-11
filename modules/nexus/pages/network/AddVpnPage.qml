@@ -74,7 +74,7 @@ PageBase {
         nState.closeSubPage();
     }
 
-    title: editing ? Tr.tr("Edit VPN provider") : Tr.tr("Add VPN provider")
+    title: editing ? Tr.tr("编辑 VPN 提供商") : Tr.tr("添加 VPN 提供商")
     isSubPage: true
 
     Component.onCompleted: {
@@ -97,7 +97,7 @@ PageBase {
             Layout.fillWidth: true
             Layout.leftMargin: Tokens.padding.small
             // TRANSLATORS: the four names in brackets are provider identifiers, leave them untranslated
-            text: Tr.tr("Built-in names (wireguard, warp, tailscale, netbird) auto-fill their commands. For others, provide the connect/disconnect commands.")
+            text: Tr.tr("内置名称（wireguard、warp、tailscale、netbird）会自动填充命令；其他情况请提供连接/断开命令。")
             color: Colours.palette.m3onSurfaceVariant
             font: Tokens.font.body.small
             wrapMode: Text.WordWrap
@@ -108,11 +108,11 @@ PageBase {
 
             Layout.fillWidth: true
             Layout.topMargin: Tokens.spacing.small
-            placeholderText: Tr.tr("Provider name")
+            placeholderText: Tr.tr("提供商名称")
             leadingIcon: "vpn_key"
             // TRANSLATORS: id here means the provider identifier, e.g. wireguard
-            supportingText: Tr.tr("Built-in id or a custom name")
-            errorText: Tr.tr("Provider name is required")
+            supportingText: Tr.tr("内置 id 或自定义名称")
+            errorText: Tr.tr("提供商名称为必填项")
             inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
 
             onAccepted: displayField.forceActiveFocus()
@@ -122,9 +122,9 @@ PageBase {
             id: displayField
 
             Layout.fillWidth: true
-            placeholderText: Tr.tr("Display name")
+            placeholderText: Tr.tr("显示名称")
             // TRANSLATORS: the name shown in the VPN provider list on the network page
-            supportingText: Tr.tr("Shown in the list")
+            supportingText: Tr.tr("列表中显示")
             leadingIcon: "label"
             inputMethodHints: Qt.ImhNoPredictiveText
 
@@ -135,25 +135,25 @@ PageBase {
             id: interfaceField
 
             Layout.fillWidth: true
-            placeholderText: Tr.trCtx("Interface", "network interface")
+            placeholderText: Tr.trCtx("界面", "network interface")
             leadingIcon: "lan"
-            supportingText: Tr.tr("Network interface (for WireGuard / status checks)")
+            supportingText: Tr.tr("网络接口（用于 WireGuard/状态检查）")
             inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
 
             onAccepted: connectField.forceActiveFocus()
         }
 
         SectionHeader {
-            text: Tr.tr("Custom commands (optional)")
+            text: Tr.tr("自定义命令（可选）")
         }
 
         StyledTextField {
             id: connectField
 
             Layout.fillWidth: true
-            placeholderText: Tr.tr("Connect command")
+            placeholderText: Tr.tr("连接命令")
             leadingIcon: "play_arrow"
-            supportingText: Tr.tr("Leave empty to use the built-in default")
+            supportingText: Tr.tr("留空以使用内置默认值")
             inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
 
             onAccepted: disconnectField.forceActiveFocus()
@@ -163,9 +163,9 @@ PageBase {
             id: disconnectField
 
             Layout.fillWidth: true
-            placeholderText: Tr.tr("Disconnect command")
+            placeholderText: Tr.tr("断开连接命令")
             leadingIcon: "stop"
-            supportingText: Tr.tr("Leave empty to use the built-in default")
+            supportingText: Tr.tr("留空以使用内置默认值")
             inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
 
             onAccepted: root.submit()
@@ -186,7 +186,7 @@ PageBase {
                 iconLabel.fill: 1
                 iconLabel.grade: 25
                 icon: "delete_forever"
-                text: Tr.tr("Delete")
+                text: Tr.tr("删除")
                 onClicked: {
                     if (root.existing.id === VPN.selectedProvider && VPN.connected)
                         VPN.disconnect();
@@ -208,7 +208,7 @@ PageBase {
                     horizontalPadding: Tokens.padding.extraLarge
                     verticalPadding: Tokens.padding.medium
                     type: TextButton.Tonal
-                    text: Tr.trCtx("Cancel", "button")
+                    text: Tr.trCtx("取消", "button")
                     onClicked: root.nState.closeSubPage()
                 }
 
@@ -217,7 +217,7 @@ PageBase {
                     shapeMorph: true
                     horizontalPadding: Tokens.padding.extraLarge
                     verticalPadding: Tokens.padding.medium
-                    text: root.editing ? Tr.trCtx("Save", "button") : Tr.trCtx("Add", "button")
+                    text: root.editing ? Tr.trCtx("节省", "button") : Tr.trCtx("添加", "button")
                     disabled: !nameField.text.trim()
                     onClicked: root.submit()
                 }

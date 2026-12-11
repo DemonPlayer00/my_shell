@@ -151,7 +151,7 @@ Item {
 
                 StyledText {
                     // TRANSLATORS: %1 = lyrics backend name, e.g. LRCLIB
-                    text: Tr.tr("Backend: %1").arg(CUtils.enumToString(Lyrics, "backend"))
+                    text: Tr.tr("后端：%1").arg(CUtils.enumToString(Lyrics, "backend"))
                     color: Colours.palette.m3onSurfaceVariant
                     animate: true
                 }
@@ -159,7 +159,7 @@ Item {
                 StyledText {
                     Layout.maximumWidth: Tokens.sizes.dashboard.mediaTabWidth / 2
                     // TRANSLATORS: %1/%2/%3 = matched track title, artist and album
-                    text: Tr.tr("Selected candidate: %1 | %2 | %3").arg(Lyrics.selectedCandidate.title).arg(Lyrics.selectedCandidate.artist).arg(Lyrics.selectedCandidate.album)
+                    text: Tr.tr("当前候选：%1 | %2 | %3").arg(Lyrics.selectedCandidate.title).arg(Lyrics.selectedCandidate.artist).arg(Lyrics.selectedCandidate.album)
                     color: Colours.palette.m3onSurfaceVariant
                     wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                     animate: true
@@ -167,7 +167,7 @@ Item {
 
                 StyledText {
                     // TRANSLATORS: %1 = lyric timing offset; ms is the millisecond unit, leave untranslated
-                    text: Tr.tr("Offset: %1 ms").arg(Lyrics.offset)
+                    text: Tr.tr("偏移：%1 毫秒").arg(Lyrics.offset)
                     color: Colours.palette.m3onSurfaceVariant
                     animate: true
                 }
@@ -183,7 +183,7 @@ Item {
                 StyledText {
                     id: placeholderText
 
-                    text: Lyrics.loading ? Tr.tr("Loading...") : Tr.tr("No lyrics found")
+                    text: Lyrics.loading ? Tr.tr("加载中...") : Tr.tr("没有找到歌词")
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.body.medium
                     animate: true

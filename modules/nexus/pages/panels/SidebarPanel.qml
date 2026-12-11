@@ -9,7 +9,7 @@ import qs.modules.nexus.common
 PageBase {
     id: root
 
-    title: Tr.tr("Sidebar")
+    title: Tr.tr("侧边栏")
     isSubPage: true
 
     ColumnLayout {
@@ -20,20 +20,20 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: Tr.tr("General")
+            text: Tr.tr("一般的")
         }
 
         ToggleRow {
             first: true
-            text: Tr.trCtx("Enabled", "toggle label")
+            text: Tr.trCtx("启用", "toggle label")
             checked: Config.sidebar.enabled
             onToggled: GlobalConfig.sidebar.enabled = checked
         }
 
         StepperRow {
             last: true
-            label: Tr.tr("Drag threshold")
-            subtext: Tr.tr("Pixels dragged before the sidebar opens")
+            label: Tr.tr("阻力阈值")
+            subtext: Tr.tr("在侧边栏打开之前拖动的像素")
             value: Config.sidebar.dragThreshold
             from: 0
             to: 200

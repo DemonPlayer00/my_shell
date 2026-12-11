@@ -206,14 +206,14 @@ QtObject {
 
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
-                text: Tr.tr("Page under construction")
+                text: Tr.tr("页面正在建设中")
                 color: Colours.palette.m3outlineVariant
                 font: Tokens.font.title.large
             }
 
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
-                text: Tr.tr("This page will be available in a future update.")
+                text: Tr.tr("此页面将在未来的更新中提供。")
                 color: Colours.palette.m3outlineVariant
                 font: Tokens.font.body.large
             }

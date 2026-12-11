@@ -14,7 +14,7 @@ import qs.modules.nexus.common
 PageBase {
     id: root
 
-    title: Tr.tr("Wallpaper & style")
+    title: Tr.tr("壁纸和风格")
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -56,7 +56,7 @@ PageBase {
 
                     StyledText {
                         Layout.alignment: Qt.AlignHCenter
-                        text: Tr.tr("Wallpaper disabled")
+                        text: Tr.tr("壁纸已禁用")
                         color: Colours.palette.m3onSurfaceVariant
                         font: Tokens.font.body.large
                     }
@@ -147,7 +147,7 @@ PageBase {
 
             IconTextButton {
                 icon: "wallpaper"
-                text: Tr.tr("Wallpapers")
+                text: Tr.tr("壁纸")
                 font: Tokens.font.body.large
                 isRound: true
                 shapeMorph: true
@@ -160,7 +160,7 @@ PageBase {
 
             IconTextButton {
                 icon: "palette"
-                text: Tr.tr("Colours")
+                text: Tr.tr("颜色")
                 font: Tokens.font.body.large
                 isRound: true
                 shapeMorph: true
@@ -173,7 +173,7 @@ PageBase {
 
         ToggleRow {
             first: true
-            text: Tr.tr("Display wallpaper")
+            text: Tr.tr("显示壁纸")
             checked: Config.background.wallpaperEnabled
             onToggled: GlobalConfig.background.wallpaperEnabled = checked
         }
@@ -181,9 +181,9 @@ PageBase {
         ToggleRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
 
-            text: Tr.tr("Transparency")
+            text: Tr.tr("透明度")
             // TRANSLATORS: %1/%2 = opacity values from 0 to 1 for the base surface and layered surfaces
-            subtext: Tr.tr("Base %1, layers %2").arg(Colours.transparency.base).arg(Colours.transparency.layers)
+            subtext: Tr.tr("基础 %1，层 %2").arg(Colours.transparency.base).arg(Colours.transparency.layers)
             checked: Colours.transparency.enabled
             onToggled: GlobalConfig.appearance.transparency.enabled = checked
         }
@@ -192,7 +192,7 @@ PageBase {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
 
             last: true
-            text: Tr.tr("Dark theme")
+            text: Tr.tr("深色主题")
             checked: !Colours.light
             onToggled: Colours.setMode(checked ? "dark" : "light")
         }

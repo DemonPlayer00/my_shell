@@ -50,12 +50,12 @@ Item {
 
         text: {
             if (root.pam.passwd.active)
-                return Tr.tr("Loading...");
+                return Tr.tr("加载中...");
             if (root.pam.howdy.active)
-                return Tr.tr("Scanning face...");
+                return Tr.tr("扫描人脸...");
             if (root.pam.state === Pam.MaxTries)
-                return Tr.tr("Max tries reached");
-            return Tr.tr("Enter your password");
+                return Tr.tr("已达到最大尝试次数");
+            return Tr.tr("输入您的密码");
         }
         font: placeholder.font
     }

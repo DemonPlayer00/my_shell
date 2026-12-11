@@ -13,7 +13,7 @@ import qs.modules.nexus.common
 PageBase {
     id: root
 
-    title: Tr.tr("Saved networks")
+    title: Tr.tr("已保存的网络")
     isSubPage: true
 
     Component.onCompleted: Nmcli.loadSavedConnections(() => {})
@@ -31,7 +31,7 @@ PageBase {
             first: true
             last: true
             placeholderIcon: "wifi_find"
-            placeholderText: Tr.tr("No saved networks")
+            placeholderText: Tr.tr("没有保存的网络")
 
             model: ScriptModel {
                 values: [...Nmcli.savedConnectionSsids].sort((a, b) => a.localeCompare(b))
@@ -92,12 +92,12 @@ PageBase {
                             text: {
                                 let security;
                                 if (saved.ap)
-                                    security = saved.ap.security || Tr.trCtx("Open", "wifi security type");
+                                    security = saved.ap.security || Tr.trCtx("打开", "wifi security type");
                                 else
-                                    security = Nmcli.securityLabel(Nmcli.savedSecurityFor(saved.modelData)) || Tr.trCtx("Unknown", "unknown wifi security");
+                                    security = Nmcli.securityLabel(Nmcli.savedSecurityFor(saved.modelData)) || Tr.trCtx("未知", "unknown wifi security");
                                 if (saved.isActive)
                                     // TRANSLATORS: %1 = security type
-                                    return Tr.trCtx("Connected • %1", "network connected with security").arg(security);
+                                    return Tr.trCtx("已连接 • %1", "network connected with security").arg(security);
                                 return security;
                             }
                             color: saved.isActive ? Colours.palette.m3primary : Colours.palette.m3outline

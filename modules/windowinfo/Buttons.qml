@@ -25,7 +25,7 @@ ColumnLayout {
 
         StyledText {
             Layout.fillWidth: true
-            text: Tr.tr("Move to workspace")
+            text: Tr.tr("移至工作区")
             elide: Text.ElideRight
         }
 
@@ -118,7 +118,7 @@ ColumnLayout {
         Button {
             color: Colours.palette.m3secondaryContainer
             onColor: Colours.palette.m3onSecondaryContainer
-            text: root.client?.lastIpcObject.floating ? Tr.tr("Tile") : Tr.tr("Float")
+            text: root.client?.lastIpcObject.floating ? Tr.tr("瓦") : Tr.tr("漂浮")
             onClicked: Hypr.dispatch(Hypr.usingLua ? `hl.dsp.window.float({ window = "address:0x${root.client?.address}" })` : `togglefloating address:0x${root.client?.address}`)
         }
 
@@ -132,7 +132,7 @@ ColumnLayout {
             sourceComponent: Button {
                 color: Colours.palette.m3secondaryContainer
                 onColor: Colours.palette.m3onSecondaryContainer
-                text: root.client?.lastIpcObject.pinned ? Tr.tr("Unpin") : Tr.tr("Pin")
+                text: root.client?.lastIpcObject.pinned ? Tr.tr("取消固定") : Tr.tr("别针")
                 onClicked: Hypr.dispatch(Hypr.usingLua ? `hl.dsp.window.pin({ window = "address:0x${root.client?.address}" })` : `pin address:0x${root.client?.address}`)
             }
         }
@@ -140,7 +140,7 @@ ColumnLayout {
         Button {
             color: Colours.palette.m3errorContainer
             onColor: Colours.palette.m3onErrorContainer
-            text: Tr.tr("Kill")
+            text: Tr.tr("杀")
             onClicked: Hypr.dispatch(Hypr.usingLua ? `hl.dsp.window.kill({ window = "address:0x${root.client?.address}" })` : `killwindow address:0x${root.client?.address}`)
         }
     }

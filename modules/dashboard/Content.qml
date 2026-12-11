@@ -21,25 +21,25 @@ Item {
             {
                 component: dashComponent,
                 iconName: "dashboard",
-                text: Tr.tr("Dashboard"),
+                text: Tr.tr("仪表板"),
                 enabled: Config.dashboard.showDashboard
             },
             {
                 component: mediaComponent,
                 iconName: "queue_music",
-                text: Tr.tr("Media"),
+                text: Tr.tr("媒体"),
                 enabled: Config.dashboard.showMedia
             },
             {
                 component: performanceComponent,
                 iconName: "speed",
-                text: Tr.tr("Performance"),
+                text: Tr.tr("性能"),
                 enabled: Config.dashboard.showPerformance
             },
             {
                 component: weatherComponent,
                 iconName: "cloud",
-                text: Tr.tr("Weather"),
+                text: Tr.tr("天气"),
                 enabled: Config.dashboard.showWeather
             }
         ];

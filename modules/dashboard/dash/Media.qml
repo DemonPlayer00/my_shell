@@ -80,7 +80,7 @@ Item {
 
         animate: true
         horizontalAlignment: Text.AlignHCenter
-        text: (Players.active?.trackTitle ?? Tr.tr("No media")) || Tr.tr("Unknown title")
+        text: (Players.active?.trackTitle ?? Tr.tr("无媒体播放")) || Tr.tr("未知标题")
         color: Colours.palette.m3primary
         font: Tokens.font.title.small
 
@@ -97,7 +97,7 @@ Item {
 
         animate: true
         horizontalAlignment: Text.AlignHCenter
-        text: (Players.active?.trackAlbum ?? Tr.tr("No media")) || Tr.tr("Unknown album")
+        text: (Players.active?.trackAlbum ?? Tr.tr("无媒体播放")) || Tr.tr("未知专辑")
         color: Colours.palette.m3outline
         font: Tokens.font.body.small
 
@@ -114,7 +114,7 @@ Item {
 
         animate: true
         horizontalAlignment: Text.AlignHCenter
-        text: (Players.active?.trackArtist ?? Tr.tr("No media")) || Tr.tr("Unknown artist")
+        text: (Players.active?.trackArtist ?? Tr.tr("无媒体播放")) || Tr.tr("未知艺术家")
         color: Colours.palette.m3secondary
 
         width: parent.implicitWidth - Tokens.padding.extraLargeIncreased

@@ -18,7 +18,7 @@ PageBase {
     readonly property BluetoothAdapter adapter: Bluetooth.defaultAdapter // qmllint disable unresolved-type
     readonly property bool btEnabled: adapter?.enabled ?? false
 
-    title: Tr.tr("Connected devices")
+    title: Tr.tr("连接设备")
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -28,7 +28,7 @@ PageBase {
 
         ToggleRow {
             first: true
-            text: Tr.tr("Bluetooth")
+            text: Tr.tr("蓝牙")
             font: Tokens.font.body.medium
             horizontalPadding: Tokens.padding.largeIncreased
             checked: root.btEnabled
@@ -43,7 +43,7 @@ PageBase {
 
             showList: root.btEnabled
             placeholderIcon: root.btEnabled ? "devices_other" : "bluetooth_disabled"
-            placeholderText: root.btEnabled ? Tr.tr("No saved devices") : Tr.tr("Bluetooth disabled")
+            placeholderText: root.btEnabled ? Tr.tr("没有保存的设备") : Tr.tr("蓝牙已禁用")
 
             model: ScriptModel {
                 values: Bluetooth.devices.values.filter(d => d.bonded).sort((a, b) => (b.connected - a.connected) || a.name.localeCompare(b.name)) // qmllint disable unresolved-type
@@ -116,7 +116,7 @@ PageBase {
 
                         StyledText {
                             Layout.fillWidth: true
-                            text: device.modelData?.name ?? Tr.trCtx("Unknown", "unknown bluetooth device")
+                            text: device.modelData?.name ?? Tr.trCtx("未知", "unknown bluetooth device")
                             font: Tokens.font.body.small
                             elide: Text.ElideRight
                         }
@@ -125,11 +125,11 @@ PageBase {
                             Layout.fillWidth: true
                             text: {
                                 if (!device.connected)
-                                    return Tr.trCtx("Saved", "bluetooth device state");
+                                    return Tr.trCtx("已保存", "bluetooth device state");
                                 if (device.modelData?.batteryAvailable)
                                     // TRANSLATORS: %1 = battery level, already formatted as a percentage
-                                    return Tr.trCtx("Connected • %1", "bluetooth device state with battery").arg(Strings.percentOne(device.modelData.battery));
-                                return Tr.trCtx("Connected", "bluetooth device state");
+                                    return Tr.trCtx("已连接 • %1", "bluetooth device state with battery").arg(Strings.percentOne(device.modelData.battery));
+                                return Tr.trCtx("已连接", "bluetooth device state");
                             }
                             color: Colours.palette.m3outline
                             font: Tokens.font.label.small
@@ -179,7 +179,7 @@ PageBase {
         RowButton {
             last: true
             icon: "add"
-            text: Tr.tr("Pair new device")
+            text: Tr.tr("配对新设备")
             disabled: !root.btEnabled
             onClicked: root.nState.openSubPage(2)
         }
@@ -189,8 +189,8 @@ PageBase {
 
             first: true
             // TRANSLATORS: adjective: other devices can find this computer
-            text: Tr.trCtx("Discoverable", "bluetooth setting")
-            subtext: Tr.tr("Allow nearby devices to find this one")
+            text: Tr.trCtx("可发现的", "bluetooth setting")
+            subtext: Tr.tr("允许附近的设备找到此设备")
             disabled: !root.btEnabled
             checked: root.adapter?.discoverable ?? false
             onToggled: {
@@ -206,8 +206,8 @@ PageBase {
         ToggleRow {
             last: true
             // TRANSLATORS: adjective: other devices are allowed to pair with this computer
-            text: Tr.trCtx("Pairable", "bluetooth setting")
-            subtext: Tr.tr("Allow nearby devices to pair with this one")
+            text: Tr.trCtx("可配对", "bluetooth setting")
+            subtext: Tr.tr("允许附近的设备与此设备配对")
             disabled: !root.btEnabled
             checked: root.adapter?.pairable ?? false
             onToggled: {
