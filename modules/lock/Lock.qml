@@ -9,10 +9,36 @@ import qs.components.misc
 import qs.services
 
 Scope {
+    id: root
+
     Component.onCompleted: Hypr.extras.batchRequest(["j/getoption misc:allow_session_lock_restore", "j/locked"], (allowRestore, locked) => {
         if (allowRestore.bool && locked.locked)
             SessionManager.lockRequested();
     })
+
+    readonly property string snapshotDir: `${Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"}/caelestia-lock`
+    property string snapshotToken: ""
+    property bool pendingLock: false
+
+    function snapshotPath(name: string): string {
+        return `${snapshotDir}/${name}-${snapshotToken}.png`;
+    }
+
+    // Capture one static frame per output before the session locks, so the lock
+    // surface can paint a blurred still instead of a live screencopy.
+    function requestLock(): void {
+        if (lock.locked || lockProc.running)
+            return;
+
+        snapshotToken = Date.now().toString();
+        pendingLock = true;
+        const screens = Quickshell.screens.map(s => `"${s.name}"`).join(" ");
+        lockProc.command = ["sh", "-c", `mkdir -p "${snapshotDir}" && chmod 700 "${snapshotDir}" && rm -f "${snapshotDir}"/*.png
+for n in ${screens}; do
+    grim -o "$n" "${snapshotDir}/$n-${snapshotToken}.png" 2>/dev/null || true
+done`];
+        lockProc.running = true;
+    }
 
     WlSessionLock {
         id: lock
@@ -24,6 +50,36 @@ Scope {
         LockSurface {
             lock: lock
             pam: pam
+            backgroundPath: root.snapshotPath(screen.name)
+        }
+    }
+
+    Connections {
+        target: lock
+
+        function onLockStateChanged(): void {
+            if (!lock.locked)
+                cleanupTimer.start();
+        }
+    }
+
+    Timer {
+        id: cleanupTimer
+
+        interval: 1500
+        onTriggered: Quickshell.execDetached(["sh", "-c", `rm -f "${root.snapshotDir}"/*.png`])
+    }
+
+    Process {
+        id: lockProc
+
+        running: false
+
+        onRunningChanged: {
+            if (!running && root.pendingLock) {
+                root.pendingLock = false;
+                lock.locked = true;
+            }
         }
     }
 
@@ -35,8 +91,7 @@ Scope {
 
     Connections {
         function onLockRequested(): void {
-            lock.locked = true;
-            Qt.callLater(() => SessionManager.locked = lock.locked);
+            root.requestLock();
         }
 
         function onUnlockRequested(): void {
