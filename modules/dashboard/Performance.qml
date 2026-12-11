@@ -1,6 +1,7 @@
 import "performance"
 import QtQuick
 import QtQuick.Layouts
+import Quickshell.Io
 import Quickshell.Services.UPower
 import Caelestia.Config
 import Caelestia.I18n
@@ -10,6 +11,58 @@ import qs.services
 
 Item {
     id: root
+
+    readonly property bool gpuCold: gpuPower.cold
+
+    QtObject {
+        id: gpuPower
+
+        property string statusPath: ""
+        property bool cold: false
+
+        function refresh(value: string): void {
+            const status = String(value || "").trim();
+            cold = status === "suspended" || status === "suspending";
+        }
+    }
+
+    Process {
+        id: gpuPathProc
+
+        running: true
+        command: ["sh", "-c", `for d in /sys/bus/pci/devices/*; do
+            [ "$(cat "$d/vendor" 2>/dev/null)" = 0x10de ] || continue
+            case "$(cat "$d/class" 2>/dev/null)" in
+                0x0300*|0x0302*) printf '%s/power/runtime_status\n' "$d"; break;;
+            esac
+        done`]
+
+        stdout: StdioCollector {
+            onStreamFinished: gpuPower.statusPath = text.trim()
+        }
+    }
+
+    Loader {
+        id: gpuStatusLoader
+
+        active: gpuPower.statusPath !== ""
+        sourceComponent: FileView {
+            path: gpuPower.statusPath
+            preload: true
+            watchChanges: true
+            onTextChanged: gpuPower.refresh(text())
+        }
+    }
+
+    Timer {
+        interval: 1000
+        repeat: true
+        running: gpuStatusLoader.active
+        onTriggered: {
+            if (gpuStatusLoader.item)
+                gpuPower.refresh(gpuStatusLoader.item.text());
+        }
+    }
 
     implicitWidth: placeholder.active ? Tokens.sizes.dashboard.perfPlaceholderWidth : content.implicitWidth
     implicitHeight: placeholder.active ? placeholder.implicitHeight + Tokens.padding.extraLarge * 2 : content.implicitHeight
@@ -94,12 +147,13 @@ Item {
                         icon: "desktop_windows"
                         label: Tr.tr("GPU")
                         subLabel: Gpu.name || (Gpu.detecting ? Tr.tr("正在检测 GPU...") : Tr.trCtx("没有任何", "GPU name"))
-                        usage: Gpu.percentage
-                        temperature: Gpu.temperature
+                        usage: gpuPower.cold ? 0 : Gpu.percentage
+                        temperature: gpuPower.cold ? 0 : Gpu.temperature
+                        cold: gpuPower.cold
                         accent: Colours.palette.m3secondary
 
                         ServiceRef {
-                            service: Gpu
+                            service: gpuPower.cold ? null : Gpu
                         }
                     }
                 }

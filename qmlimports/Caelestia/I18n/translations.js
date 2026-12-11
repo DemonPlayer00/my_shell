@@ -505,7 +505,7 @@ var en = {
     "用于获取同步歌词的源": "Source used to fetch synced lyrics",
     "用户界面语言": "UI language",
     "用户：%1": "USER: %1",
-    "用法": "Usage",
+    "使用率": "Usage",
     "用过的": "Used",
     "由 favouriteApps 正则匹配，编辑配置文件可更改": "Matched by a regex in favouriteApps — edit the config file to change",
     "由 hiddenApps 正则匹配，编辑配置文件可更改": "Matched by a regex in hiddenApps — edit the config file to change",
