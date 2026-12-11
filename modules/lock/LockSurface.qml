@@ -14,6 +14,8 @@ WlSessionLockSurface {
     required property WlSessionLock lock
     required property Pam pam
 
+    property string backgroundPath
+
     readonly property alias unlocking: unlockAnim.running
 
     contentItem.Config.screen: screen.name
@@ -172,15 +174,16 @@ WlSessionLockSurface {
 
         Loader {
             anchors.fill: parent
-            sourceComponent: Config.lock.useWallpaper ? wallpaperBackground : screencopyBackground
+            sourceComponent: Config.lock.useWallpaper ? wallpaperBackground : snapshotBackground
         }
     }
 
     Component {
-        id: screencopyBackground
+        id: snapshotBackground
 
-        ScreencopyView {
-            captureSource: root.screen
+        CachingImage {
+            anchors.fill: parent
+            path: root.backgroundPath || Wallpapers.current
         }
     }
 
