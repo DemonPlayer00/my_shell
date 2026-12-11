@@ -23,6 +23,20 @@ WlSessionLockSurface {
 
     color: "transparent"
 
+    // VT switches can leave the session-lock surface without a new frame
+    // request. Keep a low-rate repaint tick while locked so returning to the
+    // VT redraws without waiting for a pointer event.
+    Timer {
+        interval: 500
+        repeat: true
+        running: root.lock.locked
+        onTriggered: {
+            const win = root.contentItem.window;
+            if (win)
+                win.requestUpdate();
+        }
+    }
+
     Connections {
         function onUnlock(): void {
             unlockAnim.start();
