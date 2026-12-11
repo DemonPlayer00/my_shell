@@ -9,7 +9,6 @@ import "modules/drawers"
 import "modules/background"
 import "modules/areapicker"
 import "modules/lock"
-import "modules/ime"
 import QtQuick
 import Quickshell
 import qs.services
@@ -40,7 +39,4 @@ ShellRoot {
     IdleMonitors {
         lock: lock
     }
-
-    // Optional shell-integrated fcitx5 KimPanel frontend.
-    Ime {}
 }
