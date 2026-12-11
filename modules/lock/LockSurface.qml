@@ -54,6 +54,19 @@ WlSessionLockSurface {
         }
     }
 
+    property bool monitorAwake: true
+
+    Connections {
+        target: Hypr.focusedMonitor
+
+        function onLastIpcObjectChanged(): void {
+            const awake = !!Hypr.focusedMonitor?.lastIpcObject?.dpmsStatus;
+            if (awake && !root.monitorAwake)
+                root.wakeLockSurface();
+            root.monitorAwake = awake;
+        }
+    }
+
     Connections {
         target: root.pam
 
@@ -64,46 +77,21 @@ WlSessionLockSurface {
 
     Connections {
         function onUnlock(): void {
-            root.requestFrameBurst();
+            root.wakeLockSurface();
             unlockAnim.start();
         }
 
         target: root.lock
     }
 
-    // A keypress/character change can arrive while the compositor is not
-    // driving frames after a VT switch. Request a short burst only when the
-    // lock UI actually changes, then return to an idle, event-free surface.
-    property int frameBurstTicks: 0
-
-    function requestFrameBurst(): void {
-        frameBurstTicks = 45;
-        frameBurst.restart();
-    }
-    // A pointer event is what actually restarts Qt Quick frame scheduling
-    // after a VT switch. Nudge the cursor by one pixel and put it back; only a
-    // session activation or password-buffer change triggers this, so an idle
-    // lock screen never repaints.
+    // Ask the compositor to resubmit its current surface set. This is what
+    // actually restarts Qt Quick frame scheduling after a VT switch, without
+    // synthesising pointer input or polling while the lock screen is idle.
     function wakeLockSurface(): void {
-        Quickshell.execDetached(["sh", "-c", "p=$(hyprctl cursorpos 2>/dev/null) || exit 0; x=${p%,*}; y=${p#*,}; [ -n \"$x\" ] && [ -n \"$y\" ] || exit 0; hyprctl dispatch \"hl.dsp.cursor.move({ x = $((x+1)), y = $y })\" >/dev/null 2>&1; hyprctl dispatch \"hl.dsp.cursor.move({ x = $x, y = $y })\" >/dev/null 2>&1"]);
-        root.requestFrameBurst();
+        Quickshell.execDetached(["hyprctl", "dispatch", "hl.dsp.force_renderer_reload()"]);
     }
 
 
-    Timer {
-        id: frameBurst
-
-        interval: 16
-        repeat: true
-        running: false
-        onTriggered: {
-            const win = root.contentItem.window;
-            if (win)
-                win.requestUpdate();
-            if (--root.frameBurstTicks <= 0)
-                stop();
-        }
-    }
 
 
     SequentialAnimation {
