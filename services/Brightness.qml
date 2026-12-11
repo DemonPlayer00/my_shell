@@ -171,6 +171,7 @@ Singleton {
         readonly property bool isAppleDisplay: root.appleDisplayPresent && modelData.model.startsWith("StudioDisplay")
         property real brightness
         property real queuedBrightness: NaN
+        readonly property string backlightCmd: "brightnessctl"
 
         readonly property Process initProc: Process {
             stdout: StdioCollector {
@@ -214,7 +215,7 @@ Singleton {
             else if (isDdc)
                 Quickshell.execDetached(["ddcutil", "-b", busNum, "setvcp", "10", rounded]);
             else
-                Quickshell.execDetached(["brightnessctl", "s", `${rounded}%`]);
+                Quickshell.execDetached([backlightCmd, "s", `${rounded}%`]);
 
             if (isDdc)
                 timer.restart();
@@ -226,7 +227,7 @@ Singleton {
             else if (isDdc)
                 initProc.command = ["ddcutil", "-b", busNum, "getvcp", "10", "--brief"];
             else
-                initProc.command = ["sh", "-c", "echo a b c $(brightnessctl g) $(brightnessctl m)"];
+                initProc.command = ["sh", "-c", "echo a b c $(" + backlightCmd + " g) $(" + backlightCmd + " m)"];
 
             initProc.running = true;
         }

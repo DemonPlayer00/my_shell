@@ -31,10 +31,51 @@ Singleton {
     readonly property alias cava: cava
     readonly property alias beatTracker: beatTracker
 
+    readonly property string feedbackSound: `${Quickshell.env("HOME")}/.local/share/caelestia/sounds/volume-wave.oga`
+    property bool feedbackReady: false
+    property string feedbackTarget: ""
+    property bool feedbackDirty: false
+
+    function playNow(): void {
+        const cmd = ["pw-play"];
+        if (feedbackTarget.length > 0)
+            cmd.push("--target", feedbackTarget);
+        cmd.push(feedbackSound);
+
+        // Cut off the previous bubble before starting a fresh one.
+        if (feedbackProc.running)
+            feedbackProc.running = false;
+
+        feedbackProc.command = cmd;
+        feedbackProc.running = true;
+    }
+
+    function playFeedback(target: PwNode): void {
+        feedbackTarget = target?.name ?? sink?.name ?? "";
+        if (!feedbackReady)
+            return;
+
+        feedbackDirty = true;
+        if (feedbackTimer.running)
+            return;
+
+        feedbackDirty = false;
+        playNow();
+        feedbackTimer.start();
+    }
+
+    onVolumeChanged: playFeedback(sink)
+
     function setVolume(newVolume: real): void {
         if (sink?.ready && sink?.audio) {
+            const target = Math.max(0, Math.min(GlobalConfig.services.maxVolume, newVolume));
+            const targetRounded = Math.round(target * 100);
+            const currentRounded = Math.round((sink.audio.volume ?? 0) * 100);
+            const wasMuted = sink.audio.muted;
+
             sink.audio.muted = false;
-            sink.audio.volume = Math.max(0, Math.min(GlobalConfig.services.maxVolume, newVolume));
+            sink.audio.volume = target;
+
         }
     }
 
@@ -50,6 +91,13 @@ Singleton {
         if (source?.ready && source?.audio) {
             source.audio.muted = false;
             source.audio.volume = Math.max(0, Math.min(GlobalConfig.services.maxVolume, newVolume));
+        }
+    }
+
+    function setSourceVolumeFor(node: PwNode, newVolume: real): void {
+        if (node?.ready && node.audio) {
+            node.audio.muted = false;
+            node.audio.volume = Math.max(0, Math.min(GlobalConfig.services.maxVolume, newVolume));
         }
     }
 
@@ -78,6 +126,26 @@ Singleton {
         setAudioSink(sinks[nextIndex]);
     }
 
+    function setSinkVolume(node: PwNode, newVolume: real): void {
+        if (node?.ready && node.audio) {
+            const target = Math.max(0, Math.min(GlobalConfig.services.maxVolume, newVolume));
+            const targetRounded = Math.round(target * 100);
+            const currentRounded = Math.round((node.audio.volume ?? 0) * 100);
+            const wasMuted = node.audio.muted;
+
+            node.audio.muted = false;
+            node.audio.volume = target;
+
+            if (wasMuted || currentRounded !== targetRounded)
+                playFeedback(node);
+        }
+    }
+
+    function setSinkMuted(node: PwNode, muted: bool): void {
+        if (node?.ready && node.audio)
+            node.audio.muted = muted;
+    }
+
     function setStreamVolume(stream: PwNode, newVolume: real): void {
         if (stream?.ready && stream?.audio) {
             stream.audio.muted = false;
@@ -101,9 +169,9 @@ Singleton {
 
     function getStreamName(stream: PwNode): string {
         if (!stream)
-            return Tr.trCtx("Unknown", "unknown audio stream");
+            return Tr.trCtx("未知", "unknown audio stream");
         // Try application name first, then description, then name
-        return stream.properties["application.name"] || stream.description || stream.name || Tr.trCtx("Unknown application", "unknown application audio stream");
+        return stream.properties["application.name"] || stream.description || stream.name || Tr.trCtx("未知应用", "unknown application audio stream");
     }
 
     function refreshNodes(): void {
@@ -131,10 +199,10 @@ Singleton {
         if (!sink?.ready)
             return;
 
-        const newSinkName = sink.description || sink.name || Tr.trCtx("Unknown device", "unknown audio device");
+        const newSinkName = sink.description || sink.name || Tr.trCtx("未知设备", "unknown audio device");
 
         if (previousSinkName && previousSinkName !== newSinkName && GlobalConfig.utilities.toasts.audioOutputChanged)
-            Toaster.toast(Tr.tr("Audio output changed"), Tr.tr("Now using: %1").arg(newSinkName), "volume_up");
+            Toaster.toast(Tr.tr("音频输出已更改"), Tr.tr("现在使用：%1").arg(newSinkName), "volume_up");
 
         previousSinkName = newSinkName;
     }
@@ -143,10 +211,10 @@ Singleton {
         if (!source?.ready)
             return;
 
-        const newSourceName = source.description || source.name || Tr.trCtx("Unknown device", "unknown audio device");
+        const newSourceName = source.description || source.name || Tr.trCtx("未知设备", "unknown audio device");
 
         if (previousSourceName && previousSourceName !== newSourceName && GlobalConfig.utilities.toasts.audioInputChanged)
-            Toaster.toast(Tr.tr("Audio input changed"), Tr.tr("Now using: %1").arg(newSourceName), "mic");
+            Toaster.toast(Tr.tr("音频输入已更改"), Tr.tr("现在使用：%1").arg(newSourceName), "mic");
 
         previousSourceName = newSourceName;
     }
@@ -155,8 +223,9 @@ Singleton {
     // lazily-loaded singleton is created, so onValuesChanged would never fire.
     Component.onCompleted: {
         refreshNodes();
-        previousSinkName = sink?.description || sink?.name || Tr.trCtx("Unknown device", "unknown audio device");
-        previousSourceName = source?.description || source?.name || Tr.trCtx("Unknown device", "unknown audio device");
+        previousSinkName = sink?.description || sink?.name || Tr.trCtx("未知设备", "unknown audio device");
+        previousSourceName = source?.description || source?.name || Tr.trCtx("未知设备", "unknown audio device");
+        Qt.callLater(() => root.feedbackReady = true);
     }
 
     Connections {
@@ -171,6 +240,28 @@ Singleton {
     // momentarily lag behind the default node.
     PwObjectTracker {
         objects: [root.sink, root.source, ...root.sinks, ...root.sources, ...root.streams].filter(n => n)
+    }
+
+    Process {
+        id: feedbackProc
+
+        running: false
+        command: []
+    }
+
+    Timer {
+        id: feedbackTimer
+
+        interval: 150
+        repeat: true
+        onTriggered: {
+            if (root.feedbackDirty) {
+                root.feedbackDirty = false;
+                root.playNow();
+            } else {
+                feedbackTimer.stop();
+            }
+        }
     }
 
     CavaProvider {
