@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
 import Caelestia.I18n
+import Quickshell.Services.Pipewire
 import qs.services
 import qs.utils
 import qs.modules.nexus.common
@@ -11,7 +12,7 @@ import qs.modules.nexus.common
 PageBase {
     id: root
 
-    title: Tr.tr("Audio")
+    title: Tr.tr("音频")
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -19,30 +20,35 @@ PageBase {
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
 
-        // Output
-        SliderRow {
-            first: true
-            icon: Icons.getVolumeIcon(Audio.volume, Audio.muted)
-            label: Tr.trCtx("Output", "audio output")
-            valueLabel: Strings.percentOne(value)
-            value: Audio.volume
-            enabled: !Audio.muted
-            onMoved: v => Audio.setVolume(v)
+        // Output device selector
+        AudioDeviceList {
+            nodes: Audio.sinks
+            currentId: Audio.sink?.id ?? -1
+            iconName: "volume_up"
+            placeholderIcon: "volume_up"
+            placeholderText: Tr.trCtx("无输出设备", "no audio outputs")
+            onSelected: node => Audio.setAudioSink(node)
         }
 
         ToggleRow {
-            text: Tr.trCtx("Muted", "audio output muted")
+            text: Tr.trCtx("静音", "audio output muted")
             checked: Audio.muted
             onToggled: Audio.setStreamMuted(Audio.sink, checked)
         }
 
-        AudioDeviceList {
-            nodes: Audio.sinks
-            currentId: Audio.sink?.id ?? -1
-            iconName: "speaker"
-            placeholderIcon: "speaker"
-            placeholderText: Tr.trCtx("No output devices", "no audio outputs")
-            onSelected: node => Audio.setAudioSink(node)
+        // Per-device volumes
+        Repeater {
+            model: Audio.sinks
+
+            SliderRow {
+                required property PwNode modelData
+
+                icon: "volume_up"
+                label: modelData.description
+                valueLabel: Strings.percentOne(modelData.audio?.volume ?? 0)
+                value: modelData.audio?.volume ?? 0
+                onMoved: v => Audio.setSinkVolume(modelData, v)
+            }
         }
 
         // Input
@@ -50,7 +56,7 @@ PageBase {
             Layout.topMargin: Tokens.spacing.large - parent.spacing
             first: true
             icon: Icons.getMicVolumeIcon(Audio.sourceVolume, Audio.sourceMuted)
-            label: Tr.trCtx("Input", "audio input")
+            label: Tr.trCtx("输入", "audio input")
             valueLabel: Strings.percentOne(value)
             value: Audio.sourceVolume
             enabled: !Audio.sourceMuted
@@ -58,7 +64,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: Tr.trCtx("Muted", "audio input muted")
+            text: Tr.trCtx("静音", "audio input muted")
             checked: Audio.sourceMuted
             onToggled: Audio.setStreamMuted(Audio.source, checked)
         }
@@ -68,7 +74,7 @@ PageBase {
             currentId: Audio.source?.id ?? -1
             iconName: "mic"
             placeholderIcon: "mic_off"
-            placeholderText: Tr.trCtx("No input devices", "no audio inputs")
+            placeholderText: Tr.trCtx("没有输入设备", "no audio inputs")
             onSelected: node => Audio.setAudioSource(node)
         }
 
@@ -79,8 +85,8 @@ PageBase {
             last: true
 
             icon: "tune"
-            text: Tr.tr("App volumes")
-            subtext: Audio.streams.length === 0 ? Tr.tr("No apps playing audio") : Tr.trN("%n app playing audio", "%n apps playing audio", Audio.streams.length)
+            text: Tr.tr("应用程序音量")
+            subtext: Audio.streams.length === 0 ? Tr.tr("没有应用程序播放音频") : Tr.trN("%n 应用程序正在播放音频", "%n 应用程序正在播放音频", Audio.streams.length)
             onClicked: root.nState.openSubPage(1)
         }
     }
