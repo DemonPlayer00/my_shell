@@ -11,6 +11,11 @@ Slider {
     required property string icon
     property real oldValue
     property bool initialized
+    property bool knobPressArmed
+    property bool knobPressMoved
+
+    signal middleClicked()
+    signal knobClicked()
 
     background: Item {
         implicitWidth: root.width
@@ -106,7 +111,22 @@ Slider {
         }
     }
 
-    onPressedChanged: handle.moving = pressed
+    onPressedChanged: {
+        handle.moving = pressed;
+        if (pressed) {
+            knobPressArmed = handleInteraction.containsMouse;
+            knobPressMoved = false;
+        } else if (knobPressArmed) {
+            if (!knobPressMoved)
+                root.knobClicked();
+            knobPressArmed = false;
+        }
+    }
+
+    onMoved: {
+        if (pressed)
+            knobPressMoved = true;
+    }
 
     onValueChanged: {
         if (!initialized) {
@@ -134,5 +154,11 @@ Slider {
         Anim {
             type: Anim.StandardLarge
         }
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.MiddleButton
+        onClicked: root.middleClicked()
     }
 }

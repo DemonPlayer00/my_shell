@@ -25,6 +25,9 @@ Item {
     required property real brightness
 
     readonly property bool showMicrophone: Config.osd.enableMicrophone && (!Config.osd.enableBrightness || !root.screenState.session)
+    readonly property int indicatorSize: Tokens.sizes.bar.innerWidth - Tokens.padding.small
+    readonly property int rowSliderWidth: 160
+    readonly property int rowSliderHeight: 32
 
     implicitWidth: layout.implicitWidth + Tokens.padding.large + layout.anchors.horizontalCenterOffset * 2
     implicitHeight: layout.implicitHeight + Tokens.padding.large * 2
@@ -43,95 +46,16 @@ Item {
         Repeater {
             model: Audio.sinks
 
-            RowLayout {
-                id: sinkRow
-
+            DeviceRow {
                 required property PwNode modelData
 
-                readonly property bool selected: modelData.id === Audio.sink?.id
-                readonly property var shapeList: [
-                    MaterialShape.Slanted, MaterialShape.Oval, MaterialShape.Pill,
-                    MaterialShape.Triangle, MaterialShape.Arrow, MaterialShape.Diamond,
-                    MaterialShape.Pentagon, MaterialShape.Gem, MaterialShape.VerySunny,
-                    MaterialShape.Sunny, MaterialShape.Cookie4Sided, MaterialShape.Cookie6Sided,
-                    MaterialShape.Cookie7Sided, MaterialShape.Cookie9Sided, MaterialShape.Cookie12Sided,
-                    MaterialShape.Clover4Leaf, MaterialShape.SoftBurst, MaterialShape.Ghostish
-                ]
-                property int indicatorShape: MaterialShape.Circle
-
-                function randomiseShape(): void {
-                    indicatorShape = shapeList[Math.floor(Math.random() * shapeList.length)];
-                }
-
                 Layout.fillWidth: true
-                spacing: Tokens.spacing.small
+                node: modelData
+                selected: modelData.id === Audio.sink?.id
 
-                onSelectedChanged: {
-                    if (selected)
-                        randomiseShape();
-                }
-
-                Component.onCompleted: {
-                    if (selected)
-                        randomiseShape();
-                }
-
-                Item {
-                    Layout.alignment: Qt.AlignVCenter
-                    implicitWidth: Tokens.sizes.bar.innerWidth - Tokens.padding.small
-                    implicitHeight: Tokens.sizes.bar.innerWidth - Tokens.padding.small
-
-                    MaterialShape {
-                        anchors.centerIn: parent
-                        implicitSize: Tokens.sizes.bar.innerWidth - Tokens.padding.small
-
-                        color: sinkRow.selected ? Colours.palette.m3primary : Colours.layer(Colours.palette.m3outlineVariant, 2)
-                        scale: sinkRow.selected ? 2 / 3 : 1 / 4
-                        shape: sinkRow.selected ? sinkRow.indicatorShape : MaterialShape.Circle
-
-                        animationEasing: Tokens.anim.expressiveDefaultSpatial
-                        animationDuration: Tokens.anim.durations.expressiveDefaultSpatial * Tokens.anim.durations.scale
-
-                        Behavior on color {
-                            CAnim {}
-                        }
-
-                        Behavior on scale {
-                            Anim {}
-                        }
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: Audio.setAudioSink(sinkRow.modelData)
-                    }
-                }
-
-                StyledText {
-                    Layout.fillWidth: true
-                    text: sinkRow.modelData.description || sinkRow.modelData.name
-                    elide: Text.ElideRight
-                    font: Tokens.font.body.small
-                    color: sinkRow.selected ? Colours.palette.m3primary : Colours.palette.m3onSurface
-
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: Audio.setAudioSink(sinkRow.modelData)
-                    }
-                }
-
-                FilledSlider {
-                    Layout.preferredWidth: 160
-                    Layout.preferredHeight: 32
-                    implicitWidth: 160
-                    implicitHeight: 32
-                    icon: Icons.getVolumeIcon(value, sinkRow.modelData.audio?.muted ?? false)
-                    value: sinkRow.modelData.audio?.volume ?? 0
-                    to: GlobalConfig.services.maxVolume
-                    onMoved: Audio.setSinkVolume(sinkRow.modelData, value)
-                }
+                onSelectRequested: Audio.setAudioSink(modelData)
+                onVolumeMoved: value => Audio.setSinkVolume(modelData, value)
+                onMuteRequested: Audio.toggleNodeMuted(modelData)
             }
         }
 
@@ -143,74 +67,18 @@ Item {
         Repeater {
             model: Audio.sources
 
-            RowLayout {
-                id: sourceRow
-
+            DeviceRow {
                 required property PwNode modelData
 
-                readonly property bool selected: Audio.source?.id === modelData.id
-                readonly property bool micMuted: modelData.audio?.muted ?? false
-
                 Layout.fillWidth: true
-                spacing: Tokens.spacing.small
                 visible: root.showMicrophone
+                node: modelData
+                selected: Audio.source?.id === modelData.id
+                isInput: true
 
-                Item {
-                    Layout.alignment: Qt.AlignVCenter
-                    implicitWidth: Tokens.sizes.bar.innerWidth - Tokens.padding.small
-                    implicitHeight: Tokens.sizes.bar.innerWidth - Tokens.padding.small
-
-                    MaterialShape {
-                        anchors.centerIn: parent
-                        implicitSize: Tokens.sizes.bar.innerWidth - Tokens.padding.small
-
-                        color: sourceRow.selected ? Colours.palette.m3primary : Colours.layer(Colours.palette.m3outlineVariant, 2)
-                        scale: sourceRow.selected ? 2 / 3 : 1 / 4
-                        shape: MaterialShape.Circle
-
-                        animationEasing: Tokens.anim.expressiveDefaultSpatial
-                        animationDuration: Tokens.anim.durations.expressiveDefaultSpatial * Tokens.anim.durations.scale
-
-                        Behavior on color {
-                            CAnim {}
-                        }
-
-                        Behavior on scale {
-                            Anim {}
-                        }
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: Audio.setAudioSource(sourceRow.modelData)
-                    }
-                }
-
-                StyledText {
-                    Layout.fillWidth: true
-                    text: sourceRow.modelData.description || sourceRow.modelData.name
-                    elide: Text.ElideRight
-                    font: Tokens.font.body.small
-                    color: sourceRow.selected ? Colours.palette.m3primary : Colours.palette.m3onSurface
-
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: Audio.setAudioSource(sourceRow.modelData)
-                    }
-                }
-
-                FilledSlider {
-                    Layout.preferredWidth: 160
-                    Layout.preferredHeight: 32
-                    implicitWidth: 160
-                    implicitHeight: 32
-                    icon: Icons.getMicVolumeIcon(value, sourceRow.micMuted)
-                    value: sourceRow.modelData.audio?.volume ?? 0
-                    to: GlobalConfig.services.maxVolume
-                    onMoved: Audio.setSourceVolumeFor(sourceRow.modelData, value)
-                }
+                onSelectRequested: Audio.setAudioSource(modelData)
+                onVolumeMoved: value => Audio.setSourceVolumeFor(modelData, value)
+                onMuteRequested: Audio.toggleNodeMuted(modelData)
             }
         }
 
@@ -225,8 +93,8 @@ Item {
             spacing: Tokens.spacing.small
 
             Item {
-                implicitWidth: 20
-                implicitHeight: 20
+                implicitWidth: root.indicatorSize
+                implicitHeight: root.indicatorSize
 
                 MaterialIcon {
                     anchors.centerIn: parent
@@ -245,14 +113,133 @@ Item {
             }
 
             FilledSlider {
-                Layout.preferredWidth: 160
-                Layout.preferredHeight: 32
-                implicitWidth: 160
-                implicitHeight: 32
+                Layout.preferredWidth: root.rowSliderWidth
+                Layout.preferredHeight: root.rowSliderHeight
+                implicitWidth: root.rowSliderWidth
+                implicitHeight: root.rowSliderHeight
                 icon: `brightness_${(Math.round(value * 6) + 1)}`
                 value: root.brightness
                 onMoved: root.monitor?.setBrightness(value)
             }
+        }
+    }
+
+
+    component DeviceRow: RowLayout {
+        id: row
+
+        required property PwNode node
+
+        property bool selected
+        property bool isInput: false
+        property int indicatorShape: MaterialShape.Circle
+
+        readonly property bool muted: node.audio?.muted ?? false
+        opacity: muted ? 0.5 : 1
+
+        Behavior on opacity {
+            Anim {}
+        }
+
+        readonly property var shapeList: [
+            MaterialShape.Slanted, MaterialShape.Oval, MaterialShape.Pill,
+            MaterialShape.Triangle, MaterialShape.Arrow, MaterialShape.Diamond,
+            MaterialShape.Pentagon, MaterialShape.Gem, MaterialShape.VerySunny,
+            MaterialShape.Sunny, MaterialShape.Cookie4Sided, MaterialShape.Cookie6Sided,
+            MaterialShape.Cookie7Sided, MaterialShape.Cookie9Sided, MaterialShape.Cookie12Sided,
+            MaterialShape.Clover4Leaf, MaterialShape.SoftBurst, MaterialShape.Ghostish
+        ]
+
+        signal selectRequested()
+        signal volumeMoved(real value)
+        signal muteRequested()
+
+        Layout.fillWidth: true
+        spacing: Tokens.spacing.small
+
+        function randomiseShape(): void {
+            indicatorShape = shapeList[Math.floor(Math.random() * shapeList.length)];
+        }
+
+        onSelectedChanged: {
+            if (selected && !isInput)
+                randomiseShape();
+        }
+
+        Component.onCompleted: {
+            if (selected && !isInput)
+                randomiseShape();
+        }
+
+        Item {
+            Layout.alignment: Qt.AlignVCenter
+            implicitWidth: root.indicatorSize
+            implicitHeight: root.indicatorSize
+
+            MaterialShape {
+                anchors.centerIn: parent
+                implicitSize: root.indicatorSize
+
+                color: row.selected ? Colours.palette.m3primary : Colours.layer(Colours.palette.m3outlineVariant, 2)
+                scale: row.selected ? 2 / 3 : 1 / 4
+                shape: row.selected ? row.indicatorShape : MaterialShape.Circle
+
+                animationEasing: Tokens.anim.expressiveDefaultSpatial
+                animationDuration: Tokens.anim.durations.expressiveDefaultSpatial * Tokens.anim.durations.scale
+
+                Behavior on color {
+                    CAnim {}
+                }
+
+                Behavior on scale {
+                    Anim {}
+                }
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+                cursorShape: Qt.PointingHandCursor
+                onClicked: event => {
+                    if (event.button === Qt.MiddleButton)
+                        row.muteRequested();
+                    else
+                        row.selectRequested();
+                }
+            }
+        }
+
+        StyledText {
+            Layout.fillWidth: true
+            text: row.node.description || row.node.name
+            elide: Text.ElideRight
+            font: Tokens.font.body.small
+            color: row.selected ? Colours.palette.m3primary : Colours.palette.m3onSurface
+
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+                cursorShape: Qt.PointingHandCursor
+                onClicked: event => {
+                    if (event.button === Qt.MiddleButton)
+                        row.muteRequested();
+                    else
+                        row.selectRequested();
+                }
+            }
+        }
+
+        FilledSlider {
+            Layout.preferredWidth: root.rowSliderWidth
+            Layout.preferredHeight: root.rowSliderHeight
+            implicitWidth: root.rowSliderWidth
+            implicitHeight: root.rowSliderHeight
+            icon: row.isInput ? Icons.getMicVolumeIcon(value, row.node.audio?.muted ?? false) : Icons.getVolumeIcon(value, row.node.audio?.muted ?? false)
+            value: row.node.audio?.volume ?? 0
+            to: GlobalConfig.services.maxVolume
+            onMoved: row.volumeMoved(value)
+            onMiddleClicked: row.muteRequested()
+            onKnobClicked: row.muteRequested()
         }
     }
 
