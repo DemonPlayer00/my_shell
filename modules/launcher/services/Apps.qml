@@ -11,24 +11,29 @@ Searcher {
     function launch(entry: DesktopEntry): void {
         appDb.incrementFrequency(entry.id);
 
-        // 启动器进程可能被从没有 DISPLAY 的环境重启（例如 tty / 裸环境），
-        // 这里给启动的应用补上 XWayland 显示，避免 Steam 等 X11 程序直接退出。
-        const env = {};
-        if (!Quickshell.env("DISPLAY"))
-            env.DISPLAY = ":0";
+        if (Quickshell.env("DISPLAY")) {
+            // Reuse the upstream launch path when the session env is complete.
+            if (entry.runInTerminal)
+                Quickshell.execDetached({
+                    command: [...GlobalConfig.general.apps.terminal, `${Quickshell.shellDir}/assets/wrap_term_launch.sh`, ...entry.command],
+                    workingDirectory: entry.workingDirectory
+                });
+            else
+                entry.execute();
+            return;
+        }
 
-        if (entry.runInTerminal)
-            Quickshell.execDetached({
-                command: [...GlobalConfig.general.apps.terminal, `${Quickshell.shellDir}/assets/wrap_term_launch.sh`, ...entry.command],
-                workingDirectory: entry.workingDirectory,
-                environment: env
-            });
-        else
-            Quickshell.execDetached({
-                command: entry.command,
-                workingDirectory: entry.workingDirectory,
-                environment: env
-            });
+        // Fallback for a shell restarted from a bare environment (tty etc.):
+        // inject DISPLAY so X11 apps like Steam don't exit immediately.
+        const command = entry.runInTerminal
+            ? [...GlobalConfig.general.apps.terminal, `${Quickshell.shellDir}/assets/wrap_term_launch.sh`, ...entry.command]
+            : entry.command;
+
+        Quickshell.execDetached({
+            command: command,
+            workingDirectory: entry.workingDirectory,
+            environment: { DISPLAY: ":0" }
+        });
     }
 
     function search(search: string): var {
