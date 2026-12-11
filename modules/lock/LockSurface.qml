@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import Quickshell.Wayland
+import Quickshell.Io
 import Caelestia.Config
 import qs.components
 import qs.components.images
@@ -24,16 +25,34 @@ WlSessionLockSurface {
     color: "transparent"
 
     // VT switches can leave the session-lock surface without a new frame
-    // request. Keep a low-rate repaint tick while locked so returning to the
-    // VT redraws without waiting for a pointer event.
-    Timer {
-        interval: 500
-        repeat: true
+    // request. Listen for logind's Session.ActiveChanged and request exactly
+    // one frame when this session becomes active again, so an idle lock screen
+    // does not repaint identical content in the background.
+    property bool sawSessionActiveChange: false
+
+    Process {
+        id: sessionActiveMonitor
+
         running: root.lock.locked
-        onTriggered: {
-            const win = root.contentItem.window;
-            if (win)
-                win.requestUpdate();
+        command: ["dbus-monitor", "--system", "type='signal',interface='org.freedesktop.login1.Session',member='ActiveChanged'"]
+
+        stdout: SplitParser {
+            onRead: line => {
+                if (line.includes("member=ActiveChanged")) {
+                    root.sawSessionActiveChange = true;
+                    return;
+                }
+                const value = line.trim();
+                if (!root.sawSessionActiveChange || (value !== "boolean true" && value !== "boolean false"))
+                    return;
+
+                root.sawSessionActiveChange = false;
+                if (value === "boolean true") {
+                    const win = root.contentItem.window;
+                    if (win)
+                        win.requestUpdate();
+                }
+            }
         }
     }
 
