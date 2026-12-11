@@ -19,6 +19,10 @@ Singleton {
     property list<PwNode> sources: []
     property list<PwNode> streams: []
 
+    property var knownSinkIds: ({})
+    property var knownSourceIds: ({})
+    property bool autoSwitchReady: false
+
     readonly property PwNode sink: Pipewire.defaultAudioSink
     readonly property PwNode source: Pipewire.defaultAudioSource
 
@@ -204,9 +208,48 @@ Singleton {
             }
         }
 
+        if (root.autoSwitchReady) {
+            for (const node of newSinks) {
+                if (!(node.id in root.knownSinkIds) && root.shouldAutoSwitchSink(node))
+                    root.setAudioSink(node);
+            }
+            for (const node of newSources) {
+                if (!(node.id in root.knownSourceIds) && root.shouldAutoSwitchSource(node))
+                    root.setAudioSource(node);
+            }
+        }
+
+        const sinkIds = {};
+        for (const node of newSinks)
+            sinkIds[String(node.id)] = true;
+        const sourceIds = {};
+        for (const node of newSources)
+            sourceIds[String(node.id)] = true;
+        root.knownSinkIds = sinkIds;
+        root.knownSourceIds = sourceIds;
+        root.autoSwitchReady = true;
+
         root.sinks = newSinks;
         root.sources = newSources;
         root.streams = newStreams;
+    }
+
+    function shouldAutoSwitchSink(node: PwNode): bool {
+        const name = node?.name ?? "";
+        // Virtual/combined outputs must never steal the default from a real device.
+        return node?.isSink
+            && name !== "virtual_combine_all_sinks"
+            && !name.startsWith("auto_null")
+            && !name.startsWith("dummy");
+    }
+
+    function shouldAutoSwitchSource(node: PwNode): bool {
+        const name = node?.name ?? "";
+        // Monitor sources belong to sinks and are not real input devices.
+        return node?.audio && !node.isSink
+            && !name.includes(".monitor")
+            && !name.startsWith("auto_null")
+            && !name.startsWith("dummy");
     }
 
     onSinkChanged: {
