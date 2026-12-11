@@ -35,7 +35,7 @@ Item {
         spacing: Tokens.spacing.medium
 
         StyledText {
-            text: Tr.trCtx("Output device", "audio output device")
+            text: Tr.trCtx("输出装置", "audio output device")
             font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
         }
 
@@ -57,7 +57,58 @@ Item {
 
         StyledText {
             Layout.topMargin: Tokens.spacing.medium
-            text: Tr.trCtx("Input device", "audio input device")
+            text: Tr.tr("设备音量")
+            font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
+        }
+
+        Repeater {
+            model: Audio.sinks
+
+            ColumnLayout {
+                id: sinkVolume
+
+                required property PwNode modelData
+
+                Layout.fillWidth: true
+                spacing: Tokens.spacing.extraSmall
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Tokens.spacing.small
+
+                    MaterialIcon {
+                        text: "volume_up"
+                        color: sinkVolume.modelData.id === Audio.sink?.id ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant
+                        fontStyle: Tokens.font.icon.small
+                    }
+
+                    StyledText {
+                        Layout.fillWidth: true
+                        text: sinkVolume.modelData.description
+                        elide: Text.ElideRight
+                        color: Colours.palette.m3onSurfaceVariant
+                        font: Tokens.font.body.small
+                    }
+
+                    StyledText {
+                        text: Math.round((sinkVolume.modelData.audio?.volume ?? 0) * 100) + "%"
+                        color: Colours.palette.m3onSurfaceVariant
+                        font: Tokens.font.body.small
+                    }
+                }
+
+                StyledSlider {
+                    Layout.fillWidth: true
+                    implicitHeight: Tokens.padding.medium * 3
+                    value: sinkVolume.modelData.audio?.volume ?? 0
+                    onInteraction: value => Audio.setSinkVolume(sinkVolume.modelData, value)
+                }
+            }
+        }
+
+        StyledText {
+            Layout.topMargin: Tokens.spacing.medium
+            text: Tr.trCtx("输入设备", "audio input device")
             font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
         }
 
@@ -77,7 +128,7 @@ Item {
 
         StyledText {
             Layout.topMargin: Tokens.spacing.medium
-            text: Audio.muted ? Tr.tr("Volume (muted)") : Tr.tr("Volume (%1%)").arg(Math.round(Audio.volume * 100))
+            text: Audio.muted ? Tr.tr("音量（静音）") : Tr.tr("音量 (%1%)").arg(Math.round(Audio.volume * 100))
             font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
         }
 
@@ -108,7 +159,7 @@ Item {
             inactiveColour: Colours.palette.m3primaryContainer
             inactiveOnColour: Colours.palette.m3onPrimaryContainer
             verticalPadding: Tokens.padding.extraSmall
-            text: Tr.tr("Open settings")
+            text: Tr.tr("打开设置")
             icon: "settings"
 
             onClicked: root.popouts.detachRequested("audio")

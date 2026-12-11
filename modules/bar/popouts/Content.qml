@@ -30,6 +30,13 @@ Item {
         anchors.margins: Tokens.padding.large
 
         Popout {
+            name: "clipboard"
+            sourceComponent: Clipboard {
+                popouts: root.popouts
+            }
+        }
+
+        Popout {
             name: "activewindow"
             sourceComponent: ActiveWindow {
                 popouts: root.popouts
@@ -42,7 +49,6 @@ Item {
             name: "network"
             sourceComponent: Network {
                 popouts: root.popouts
-                view: Nmcli.activeEthernet ? "ethernet" : "wireless"
             }
         }
 
