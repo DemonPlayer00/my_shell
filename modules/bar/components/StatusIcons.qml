@@ -144,6 +144,20 @@ StyledRect {
                 }
             }
         }
+
+        EntryWrapper {
+            modelData: ({ id: "clipboard" })
+            index: 999
+            name: "clipboard"
+            margin: Tokens.spacing.extraSmall / 2
+
+            MaterialIcon {
+                animate: true
+                text: "content_paste"
+                color: root.colour
+                fontStyle: Tokens.font.icon.medium
+            }
+        }
     }
 
     component EntryWrapper: Item {
