@@ -107,7 +107,7 @@ StyledRect {
                             items.push(Tr.tr("用户：%1").arg(SysInfo.user));
 
                         // TRANSLATORS: keep the label padded to 4 chars so the column stays aligned
-                        items.push(Tr.tr("上：%1").arg(SysInfo.uptime));
+                        items.push(Tr.tr("已运行：%1").arg(SysInfo.uptime));
 
                         if (hasBatt) {
                             const charging = [UPowerDeviceState.Charging, UPowerDeviceState.FullyCharged, UPowerDeviceState.PendingCharge].includes(UPower.displayDevice.state);
