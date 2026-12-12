@@ -53,8 +53,8 @@ public:
 
     [[nodiscard]] Q_INVOKABLE int indexForTime(qreal time) const;
     [[nodiscard]] Q_INVOKABLE qreal timeForIndex(int index) const;
-    Q_INVOKABLE void setTrack(
-        const QString& artist, const QString& title, const QString& album = {}, qreal duration = 0.0);
+    Q_INVOKABLE void setTrack(const QString& artist, const QString& title, const QString& album = {},
+        qreal duration = 0.0, const QString& filePath = {});
     Q_INVOKABLE void clearTrack();
     Q_INVOKABLE void refresh();
 
@@ -140,6 +140,7 @@ private:
     QString m_title;
     QString m_album;
     qreal m_duration = 0.0;
+    QString m_filePath;
 
     int m_currentRequestId = 0;
     QHash<int, QList<QPointer<QNetworkReply>>> m_pendingReplies;

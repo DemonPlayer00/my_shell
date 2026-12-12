@@ -312,11 +312,17 @@ qreal Lyrics::timeForIndex(int index) const {
     return m_lines.at(index).time + m_offset;
 }
 
-void Lyrics::setTrack(const QString& artist, const QString& title, const QString& album, qreal duration) {
+void Lyrics::setTrack(
+    const QString& artist, const QString& title, const QString& album, qreal duration, const QString& filePath) {
     const QString a = artist.trimmed();
     const QString t = title.trimmed();
+    QString path = filePath.trimmed();
+    if (path.startsWith(u"file://"_s)) {
+        path = QUrl(path).toLocalFile();
+    }
 
-    if (a == m_artist && t == m_title && album == m_album && qFuzzyCompare(duration + 1.0, m_duration + 1.0)) {
+    if (a == m_artist && t == m_title && album == m_album && path == m_filePath
+        && qFuzzyCompare(duration + 1.0, m_duration + 1.0)) {
         return;
     }
 
@@ -324,6 +330,7 @@ void Lyrics::setTrack(const QString& artist, const QString& title, const QString
     m_title = t;
     m_album = album;
     m_duration = duration;
+    m_filePath = path;
     emit trackChanged();
 
     scheduleLoad();
@@ -335,6 +342,7 @@ void Lyrics::clearTrack() {
     m_title.clear();
     m_album.clear();
     m_duration = 0.0;
+    m_filePath.clear();
     emit trackChanged();
 
     clearCandidates();
@@ -478,8 +486,9 @@ void Lyrics::doLoad() {
     searchLrclibCandidates(reqId);
     searchNetEaseCandidates(reqId);
 
-    if (restored.isValid()) {
-        // Honor saved selection for this track
+    if (m_preferredBackend != LyricsBackend::Auto && restored.isValid()) {
+        // Honor saved selection only for explicit backends. Auto must run the
+        // same deterministic chain as M3MP, starting from local sidecars.
         m_settingFromPrefs = true;
         setSelectedCandidate(restored);
         m_settingFromPrefs = false;
@@ -542,6 +551,29 @@ void Lyrics::tryLocal(int reqId) {
     }
 
     setBackend(LyricsBackend::Local);
+
+    // Prefer the same-directory sidecar written by M3MP or other players.
+    if (!m_filePath.isEmpty()) {
+        const QFileInfo info(m_filePath);
+        const QString sidecar = info.path() + u"/"_s + info.completeBaseName() + u".lrc"_s;
+        QFile f(sidecar);
+        if (f.open(QIODevice::ReadOnly)) {
+            const QString text = QString::fromUtf8(f.readAll());
+            const auto lines = parseLrc(text);
+            if (!lines.isEmpty()) {
+                setLines(lines, LyricsBackend::Local);
+                appendCandidates(
+                    { LyricCandidate(LyricsBackend::Local, sidecar, m_title, m_artist, m_album, m_duration) });
+                m_selected = LyricCandidate(LyricsBackend::Local, sidecar, m_title, m_artist, m_album, m_duration);
+                emit selectedCandidateChanged();
+                if (!m_settingFromPrefs) {
+                    persistTrackPrefs();
+                }
+                setLoading(false);
+                return;
+            }
+        }
+    }
 
     const QString dir = lyricsDir();
     if (dir.isEmpty()) {
@@ -765,18 +797,25 @@ void Lyrics::tryNetEase(int reqId) {
         const QJsonDocument doc = QJsonDocument::fromJson(reply->readAll());
         const QJsonArray songs = doc.object().value(u"result"_s).toObject().value(u"songs"_s).toArray();
 
-        // Find best match by artist substring
+        // Match title, artist and duration; many covers share the same artist.
         qint64 bestId = -1;
+        qreal bestDiff = std::numeric_limits<qreal>::max();
         for (const auto& v : songs) {
             const QJsonObject s = v.toObject();
-            const QJsonArray artists = s.value(u"artists"_s).toArray();
-            if (artists.isEmpty()) {
+            QStringList artistNames;
+            for (const auto& a : s.value(u"artists"_s).toArray()) {
+                artistNames.append(a.toObject().value(u"name"_s).toString());
+            }
+            const auto duration = s.value(u"duration"_s).toDouble() / 1000.0;
+            if (!lyricTitleMatches(m_title, s.value(u"name"_s).toString())
+                || !lyricArtistMatches(m_artist, artistNames.join(u", "_s))
+                || !lyricDurationMatches(m_duration, duration)) {
                 continue;
             }
-            const QString sArtist = artists.first().toObject().value(u"name"_s).toString();
-            if (containsCi(m_artist, sArtist) || containsCi(sArtist, m_artist)) {
+            const auto diff = qAbs(duration - m_duration);
+            if (diff < bestDiff) {
+                bestDiff = diff;
                 bestId = static_cast<qint64>(s.value(u"id"_s).toDouble());
-                break;
             }
         }
 
