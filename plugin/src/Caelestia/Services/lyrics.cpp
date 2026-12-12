@@ -478,9 +478,8 @@ void Lyrics::doLoad() {
     searchLrclibCandidates(reqId);
     searchNetEaseCandidates(reqId);
 
-    if (m_preferredBackend != LyricsBackend::Auto && restored.isValid()) {
-        // Honor saved selection only for explicit backends. Auto must run the
-        // same deterministic chain as M3MP, starting from local lyrics.
+    if (restored.isValid()) {
+        // Honor saved selection for this track
         m_settingFromPrefs = true;
         setSelectedCandidate(restored);
         m_settingFromPrefs = false;
@@ -766,25 +765,18 @@ void Lyrics::tryNetEase(int reqId) {
         const QJsonDocument doc = QJsonDocument::fromJson(reply->readAll());
         const QJsonArray songs = doc.object().value(u"result"_s).toObject().value(u"songs"_s).toArray();
 
-        // Match title, artist and duration; many covers share the same artist.
+        // Find best match by artist substring
         qint64 bestId = -1;
-        qreal bestDiff = std::numeric_limits<qreal>::max();
         for (const auto& v : songs) {
             const QJsonObject s = v.toObject();
-            QStringList artistNames;
-            for (const auto& a : s.value(u"artists"_s).toArray()) {
-                artistNames.append(a.toObject().value(u"name"_s).toString());
-            }
-            const auto duration = s.value(u"duration"_s).toDouble() / 1000.0;
-            if (!lyricTitleMatches(m_title, s.value(u"name"_s).toString())
-                || !lyricArtistMatches(m_artist, artistNames.join(u", "_s))
-                || !lyricDurationMatches(m_duration, duration)) {
+            const QJsonArray artists = s.value(u"artists"_s).toArray();
+            if (artists.isEmpty()) {
                 continue;
             }
-            const auto diff = qAbs(duration - m_duration);
-            if (diff < bestDiff) {
-                bestDiff = diff;
+            const QString sArtist = artists.first().toObject().value(u"name"_s).toString();
+            if (containsCi(m_artist, sArtist) || containsCi(sArtist, m_artist)) {
                 bestId = static_cast<qint64>(s.value(u"id"_s).toDouble());
+                break;
             }
         }
 
@@ -1467,9 +1459,22 @@ QVector<LyricLine> Lyrics::parseLrc(const QString& text) {
     }
 
     static const QRegularExpression k_timeRegex(u"\\[(\\d+):(\\d+(?:\\.\\d+)?)\\]"_s);
-    static const QRegularExpression k_offsetRegex(u"\\[offset:([+-]?\\d+)\\]"_s, QRegularExpression::CaseInsensitiveOption);
-    const auto offsetMatch = k_offsetRegex.match(text);
-    const qreal shift = offsetMatch.hasMatch() ? offsetMatch.captured(1).toDouble() / 1000.0 : 0.0;
+    static const QStringList k_creditKeywords = {
+        u"作词"_s,
+        u"作曲"_s,
+        u"编曲"_s,
+        u"制作"_s,
+        u"收录"_s,
+        u"演奏"_s,
+        u"词："_s,
+        u"曲："_s,
+        u"Lyricist"_s,
+        u"Composer"_s,
+        u"Arranger"_s,
+        u"Producer"_s,
+        u"Mixing"_s,
+        u"Mastering"_s,
+    };
 
     const QStringList lines = text.split(u'\n');
     for (const QString& line : lines) {
@@ -1486,9 +1491,24 @@ QVector<LyricLine> Lyrics::parseLrc(const QString& text) {
         lyric.replace(k_timeRegex, QString());
         lyric = lyric.trimmed();
 
+        const qreal firstTime = matches.first().captured(1).toInt() * 60.0 + matches.first().captured(2).toDouble();
+
+        if (firstTime < 20.0) {
+            bool isCredit = false;
+            for (const QString& k : k_creditKeywords) {
+                if (lyric.contains(k, Qt::CaseInsensitive)) {
+                    isCredit = true;
+                    break;
+                }
+            }
+            if (isCredit && (lyric.contains(u':') || lyric.contains(QChar(0xFF1A)) || lyric.size() < 25)) {
+                continue;
+            }
+        }
+
         for (const auto& m : matches) {
-            const qreal t = m.captured(1).toInt() * 60.0 + m.captured(2).toDouble() - shift;
-            result.append(LyricLine{ .time = qMax(0.0, t), .text = lyric });
+            const qreal t = m.captured(1).toInt() * 60.0 + m.captured(2).toDouble();
+            result.append(LyricLine{ .time = t, .text = lyric });
         }
     }
 
@@ -1496,17 +1516,7 @@ QVector<LyricLine> Lyrics::parseLrc(const QString& text) {
         return a.time < b.time;
     });
 
-    // Keep M3MP semantics: equal timestamps are one line (usually a
-    // translation), not duplicate rows, and credit lines are not filtered.
-    QVector<LyricLine> merged;
-    for (const auto& line : std::as_const(result)) {
-        if (!merged.isEmpty() && qFuzzyCompare(merged.last().time + 1.0, line.time + 1.0)) {
-            merged.last().text += u"\n"_s + line.text;
-        } else {
-            merged.append(line);
-        }
-    }
-    return merged;
+    return result;
 }
 
 } // namespace caelestia::shell::services

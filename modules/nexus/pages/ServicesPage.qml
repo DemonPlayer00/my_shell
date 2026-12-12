@@ -11,7 +11,7 @@ import qs.modules.nexus.common
 PageBase {
     id: root
 
-    // Lyrics backends, ordered to match config::LyricsBackend
+    // Lyrics backends, ordered to match config::LyricsBackend (Auto, Local, LRCLIB, NetEase)
     readonly property list<MenuItem> lyricsItems: [
         MenuItem {
             text: Tr.trCtx("Auto", "lyrics backend")
@@ -29,7 +29,7 @@ PageBase {
             text: "QQ Music"
         },
         MenuItem {
-            text: Tr.tr("酷我")
+            text: "酷我"
         }
     ]
 

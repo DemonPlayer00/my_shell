@@ -15,35 +15,13 @@ import qs.services
 Item {
     id: root
 
-    function syncLyrics(): void {
+    // Funny binding hack to make lyrics update
+    readonly property var _: {
         const p = Players.active;
-        if (!p) {
+        if (p)
+            Lyrics.setTrack(p.trackArtist, p.trackTitle, p.trackAlbum, p.length);
+        else
             Lyrics.clearTrack();
-            return;
-        }
-        Lyrics.setTrack(p.trackArtist, p.trackTitle, p.trackAlbum, p.length);
-    }
-
-    Component.onCompleted: syncLyrics()
-
-    Connections {
-        target: Players
-        function onActiveChanged(): void {
-            root.syncLyrics();
-        }
-    }
-
-    Connections {
-        target: Players.active
-        function onTrackChanged(): void {
-            root.syncLyrics();
-        }
-        function onMetadataChanged(): void {
-            root.syncLyrics();
-        }
-        function onLengthChanged(): void {
-            root.syncLyrics();
-        }
     }
 
     readonly property real fadeAmount: 0.1
