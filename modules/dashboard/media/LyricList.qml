@@ -21,7 +21,7 @@ Item {
             Lyrics.clearTrack();
             return;
         }
-        Lyrics.setTrack(p.trackArtist, p.trackTitle, p.trackAlbum, p.length, p.metadata["xesam:url"] ?? "");
+        Lyrics.setTrack(p.trackArtist, p.trackTitle, p.trackAlbum, p.length);
     }
 
     Component.onCompleted: syncLyrics()

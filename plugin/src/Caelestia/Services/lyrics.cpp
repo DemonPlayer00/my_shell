@@ -312,17 +312,11 @@ qreal Lyrics::timeForIndex(int index) const {
     return m_lines.at(index).time + m_offset;
 }
 
-void Lyrics::setTrack(
-    const QString& artist, const QString& title, const QString& album, qreal duration, const QString& filePath) {
+void Lyrics::setTrack(const QString& artist, const QString& title, const QString& album, qreal duration) {
     const QString a = artist.trimmed();
     const QString t = title.trimmed();
-    QString path = filePath.trimmed();
-    if (path.startsWith(u"file://"_s)) {
-        path = QUrl(path).toLocalFile();
-    }
 
-    if (a == m_artist && t == m_title && album == m_album && path == m_filePath
-        && qFuzzyCompare(duration + 1.0, m_duration + 1.0)) {
+    if (a == m_artist && t == m_title && album == m_album && qFuzzyCompare(duration + 1.0, m_duration + 1.0)) {
         return;
     }
 
@@ -330,7 +324,6 @@ void Lyrics::setTrack(
     m_title = t;
     m_album = album;
     m_duration = duration;
-    m_filePath = path;
     emit trackChanged();
 
     scheduleLoad();
@@ -342,7 +335,6 @@ void Lyrics::clearTrack() {
     m_title.clear();
     m_album.clear();
     m_duration = 0.0;
-    m_filePath.clear();
     emit trackChanged();
 
     clearCandidates();
@@ -551,63 +543,6 @@ void Lyrics::tryLocal(int reqId) {
     }
 
     setBackend(LyricsBackend::Local);
-
-    // Prefer the same-directory sidecar written by M3MP or other players.
-    if (!m_filePath.isEmpty()) {
-        const QFileInfo info(m_filePath);
-        const QString sidecar = info.path() + u"/"_s + info.completeBaseName() + u".lrc"_s;
-        QFile f(sidecar);
-        if (f.open(QIODevice::ReadOnly)) {
-            const QString text = QString::fromUtf8(f.readAll());
-            const auto lines = parseLrc(text);
-            if (!lines.isEmpty()) {
-                setLines(lines, LyricsBackend::Local);
-                appendCandidates(
-                    { LyricCandidate(LyricsBackend::Local, sidecar, m_title, m_artist, m_album, m_duration) });
-                m_selected = LyricCandidate(LyricsBackend::Local, sidecar, m_title, m_artist, m_album, m_duration);
-                emit selectedCandidateChanged();
-                if (!m_settingFromPrefs) {
-                    persistTrackPrefs();
-                }
-                setLoading(false);
-                return;
-            }
-        }
-    }
-
-    // If MPRIS does not expose a usable file URL, look for the sidecar by
-    // metadata in the music tree. M3MP writes cached lyrics next to the song.
-    if (m_filePath.isEmpty() && !m_title.isEmpty()) {
-        QDirIterator it(QDir::homePath() + u"/Music"_s, QStringList{ u"*.lrc"_s }, QDir::Files | QDir::NoSymLinks,
-            QDirIterator::Subdirectories);
-        while (it.hasNext()) {
-            const auto path = it.next();
-            const auto base = QFileInfo(path).completeBaseName();
-            if (!base.contains(m_title, Qt::CaseInsensitive)
-                || (!m_artist.isEmpty() && !base.contains(m_artist, Qt::CaseInsensitive))) {
-                continue;
-            }
-            QFile candidate(path);
-            if (!candidate.open(QIODevice::ReadOnly)) {
-                continue;
-            }
-            const auto lines = parseLrc(QString::fromUtf8(candidate.readAll()));
-            if (lines.isEmpty()) {
-                continue;
-            }
-            setLines(lines, LyricsBackend::Local);
-            const LyricCandidate cand(
-                LyricsBackend::Local, path, m_title, m_artist, m_album, m_duration);
-            appendCandidates({ cand });
-            m_selected = cand;
-            emit selectedCandidateChanged();
-            if (!m_settingFromPrefs) {
-                persistTrackPrefs();
-            }
-            setLoading(false);
-            return;
-        }
-    }
 
     const QString dir = lyricsDir();
     if (dir.isEmpty()) {
@@ -870,12 +805,22 @@ void Lyrics::tryQQ(int reqId) {
 
     setBackend(LyricsBackend::QQMusic);
 
-    QUrl url(u"https://c.y.qq.com/soso/fcgi-bin/client_search_cp"_s);
+    QJsonObject searchParam{
+        { u"num_per_page"_s, 10 },
+        { u"page_num"_s, 1 },
+        { u"query"_s, u"%1 %2"_s.arg(m_title, m_artist) },
+        { u"search_type"_s, 0 },
+    };
+    QJsonObject searchReq{
+        { u"method"_s, u"DoSearchForQQMusicDesktop"_s },
+        { u"module"_s, u"music.search.SearchCgiService"_s },
+        { u"param"_s, searchParam },
+    };
+    const QJsonObject payload{ { u"req_1"_s, searchReq } };
+    QUrl url(u"https://u.y.qq.com/cgi-bin/musicu.fcg"_s);
     QUrlQuery q;
     q.addQueryItem(u"format"_s, u"json"_s);
-    q.addQueryItem(u"p"_s, u"1"_s);
-    q.addQueryItem(u"n"_s, u"5"_s);
-    q.addQueryItem(u"w"_s, u"%1 %2"_s.arg(m_title, m_artist));
+    q.addQueryItem(u"data"_s, QString::fromUtf8(QJsonDocument(payload).toJson(QJsonDocument::Compact)));
     url.setQuery(q);
 
     auto* reply = getJson(url, qqHeaders());
@@ -894,7 +839,11 @@ void Lyrics::tryQQ(int reqId) {
 
         const auto list = QJsonDocument::fromJson(reply->readAll())
                               .object()
+                              .value(u"req_1"_s)
+                              .toObject()
                               .value(u"data"_s)
+                              .toObject()
+                              .value(u"body"_s)
                               .toObject()
                               .value(u"song"_s)
                               .toObject()
@@ -909,8 +858,8 @@ void Lyrics::tryQQ(int reqId) {
                 artists.append(a.toObject().value(u"name"_s).toString());
             }
             const auto duration = song.value(u"interval"_s).toDouble();
-            const auto mid = song.value(u"songmid"_s).toString();
-            if (mid.isEmpty() || !lyricTitleMatches(m_title, song.value(u"songname"_s).toString())
+            const auto mid = song.value(u"mid"_s).toString();
+            if (mid.isEmpty() || !lyricTitleMatches(m_title, song.value(u"title"_s).toString())
                 || !lyricArtistMatches(m_artist, artists.join(u", "_s))
                 || !lyricDurationMatches(m_duration, duration)) {
                 continue;
