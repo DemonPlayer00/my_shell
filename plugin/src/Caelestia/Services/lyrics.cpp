@@ -480,7 +480,7 @@ void Lyrics::doLoad() {
 
     if (m_preferredBackend != LyricsBackend::Auto && restored.isValid()) {
         // Honor saved selection only for explicit backends. Auto must run the
-        // same deterministic chain as M3MP, starting from local sidecars.
+        // same deterministic chain as M3MP, starting from local lyrics.
         m_settingFromPrefs = true;
         setSelectedCandidate(restored);
         m_settingFromPrefs = false;
