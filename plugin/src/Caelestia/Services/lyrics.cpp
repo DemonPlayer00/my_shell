@@ -575,6 +575,40 @@ void Lyrics::tryLocal(int reqId) {
         }
     }
 
+    // If MPRIS does not expose a usable file URL, look for the sidecar by
+    // metadata in the music tree. M3MP writes cached lyrics next to the song.
+    if (m_filePath.isEmpty() && !m_title.isEmpty()) {
+        QDirIterator it(QDir::homePath() + u"/Music"_s, QStringList{ u"*.lrc"_s }, QDir::Files | QDir::NoSymLinks,
+            QDirIterator::Subdirectories);
+        while (it.hasNext()) {
+            const auto path = it.next();
+            const auto base = QFileInfo(path).completeBaseName();
+            if (!base.contains(m_title, Qt::CaseInsensitive)
+                || (!m_artist.isEmpty() && !base.contains(m_artist, Qt::CaseInsensitive))) {
+                continue;
+            }
+            QFile candidate(path);
+            if (!candidate.open(QIODevice::ReadOnly)) {
+                continue;
+            }
+            const auto lines = parseLrc(QString::fromUtf8(candidate.readAll()));
+            if (lines.isEmpty()) {
+                continue;
+            }
+            setLines(lines, LyricsBackend::Local);
+            const LyricCandidate cand(
+                LyricsBackend::Local, path, m_title, m_artist, m_album, m_duration);
+            appendCandidates({ cand });
+            m_selected = cand;
+            emit selectedCandidateChanged();
+            if (!m_settingFromPrefs) {
+                persistTrackPrefs();
+            }
+            setLoading(false);
+            return;
+        }
+    }
+
     const QString dir = lyricsDir();
     if (dir.isEmpty()) {
         chainNext(LyricsBackend::Local, reqId);
