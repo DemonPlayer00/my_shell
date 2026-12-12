@@ -4,6 +4,7 @@
 #include <qfileinfo.h>
 #include <qjsonarray.h>
 #include <qnetworkcookiejar.h>
+#include <qregularexpression.h>
 #include <qsavefile.h>
 #include <qurlquery.h>
 
@@ -37,6 +38,22 @@ constexpr qreal k_indexFudge = 0.1;
     return k_h;
 }
 
+[[nodiscard]] const QHash<QByteArray, QByteArray>& qqHeaders() {
+    static const QHash<QByteArray, QByteArray> k_h = {
+        { "User-Agent"_ba, "Mozilla/5.0"_ba },
+        { "Referer"_ba, "https://y.qq.com/"_ba },
+    };
+    return k_h;
+}
+
+[[nodiscard]] const QHash<QByteArray, QByteArray>& kuwoHeaders() {
+    static const QHash<QByteArray, QByteArray> k_h = {
+        { "User-Agent"_ba, "Mozilla/5.0"_ba },
+        { "Referer"_ba, "https://www.kuwo.cn/"_ba },
+    };
+    return k_h;
+}
+
 [[nodiscard]] const QHash<QByteArray, QByteArray>& lrclibHeaders() {
     static const QHash<QByteArray, QByteArray> k_h = {
         { "User-Agent"_ba, "caelestia-shell (https://github.com/caelestia-dots/shell)"_ba },
@@ -63,6 +80,65 @@ constexpr qreal k_indexFudge = 0.1;
 
 [[nodiscard]] bool containsCi(const QString& haystack, const QString& needle) {
     return haystack.contains(needle, Qt::CaseInsensitive);
+}
+
+[[nodiscard]] QString lyricKey(QString value) {
+    value = value.normalized(QString::NormalizationForm_KC).toCaseFolded();
+    value.remove(QRegularExpression(u"\\b(?:feat|ft|featuring)\\.?\\s*.*$"_s,
+        QRegularExpression::CaseInsensitiveOption));
+    value.remove(QRegularExpression(u"[^\\p{L}\\p{N}]+"_s, QRegularExpression::UseUnicodePropertiesOption));
+    return value;
+}
+
+[[nodiscard]] QStringList lyricArtistKeys(QString value) {
+    value = value.normalized(QString::NormalizationForm_KC).toCaseFolded();
+    value.remove(QRegularExpression(u"\\b(?:feat|ft|featuring)\\.?\\s*.*$"_s,
+        QRegularExpression::CaseInsensitiveOption));
+    const auto parts
+        = value.split(QRegularExpression(u"[\\s,，、/&;；]+"_s, QRegularExpression::UseUnicodePropertiesOption),
+            Qt::SkipEmptyParts);
+    QStringList keys;
+    for (const auto& part : parts) {
+        const auto key = lyricKey(part);
+        if (!key.isEmpty()) {
+            keys.append(key);
+        }
+    }
+    return keys;
+}
+
+[[nodiscard]] bool lyricTitleMatches(const QString& wanted, const QString& candidate) {
+    const auto a = lyricKey(wanted);
+    return !a.isEmpty() && a == lyricKey(candidate);
+}
+
+[[nodiscard]] bool lyricArtistMatches(const QString& wanted, const QString& candidate) {
+    const auto a = lyricArtistKeys(wanted);
+    const auto b = lyricArtistKeys(candidate);
+    for (const auto& x : a) {
+        for (const auto& y : b) {
+            if (x == y || (x.size() >= 3 && y.size() >= 3 && (x.contains(y) || y.contains(x)))) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+[[nodiscard]] bool lyricDurationMatches(qreal wanted, qreal candidate) {
+    if (candidate <= 0) {
+        return false;
+    }
+    if (wanted <= 0) {
+        return true;
+    }
+    return qAbs(candidate - wanted) <= qMax(5.0, wanted * 0.03);
+}
+
+[[nodiscard]] QString kuwoField(const QString& chunk, const QString& key) {
+    const QRegularExpression re(u"'"_s + QRegularExpression::escape(key) + u"':'([^']*)'"_s);
+    const auto match = re.match(chunk);
+    return match.hasMatch() ? match.captured(1) : QString();
 }
 
 } // namespace
@@ -138,7 +214,7 @@ void Lyrics::setSelectedCandidate(const LyricCandidate& value) {
     cancelInFlight();
     const int reqId = newRequestId();
 
-    if (b == LyricsBackend::LRCLIB || b == LyricsBackend::NetEase) {
+    if (b != LyricsBackend::Local && b != LyricsBackend::Auto) {
         const QString cached = readCachedLrc(b, value.id());
         if (!cached.isEmpty()) {
             const auto lines = parseLrc(cached);
@@ -157,6 +233,10 @@ void Lyrics::setSelectedCandidate(const LyricCandidate& value) {
         fetchLrclibById(value.id(), reqId);
     } else if (b == LyricsBackend::NetEase) {
         fetchNetEaseLyricsById(value.id(), reqId);
+    } else if (b == LyricsBackend::QQMusic) {
+        fetchQQLyricsById(value.id(), reqId);
+    } else if (b == LyricsBackend::Kuwo) {
+        fetchKuwoLyricsById(value.id(), reqId);
     } else if (b == LyricsBackend::Local) {
         // For local, the id is the file path. Read directly.
         QFile f(value.id());
@@ -417,6 +497,12 @@ void Lyrics::doLoad() {
     case LyricsBackend::NetEase:
         tryNetEase(reqId);
         break;
+    case LyricsBackend::QQMusic:
+        tryQQ(reqId);
+        break;
+    case LyricsBackend::Kuwo:
+        tryKuwo(reqId);
+        break;
     case LyricsBackend::Auto:
     default:
         tryLocal(reqId);
@@ -435,9 +521,15 @@ void Lyrics::chainNext(LyricsBackend justFailed, int reqId) {
         tryLrclib(reqId);
         return;
     case LyricsBackend::LRCLIB:
-        tryNetEase(reqId);
+        tryLrclibSearch(reqId);
         return;
     case LyricsBackend::NetEase:
+        tryQQ(reqId);
+        return;
+    case LyricsBackend::QQMusic:
+        tryKuwo(reqId);
+        return;
+    case LyricsBackend::Kuwo:
     default:
         setLoading(false);
         return;
@@ -569,6 +661,76 @@ void Lyrics::tryLrclib(int reqId) {
     });
 }
 
+void Lyrics::tryLrclibSearch(int reqId) {
+    if (reqId != m_currentRequestId) {
+        return;
+    }
+
+    setBackend(LyricsBackend::LRCLIB);
+
+    QUrl url(u"https://lrclib.net/api/search"_s);
+    QUrlQuery q;
+    q.addQueryItem(u"track_name"_s, m_title);
+    q.addQueryItem(u"artist_name"_s, m_artist);
+    url.setQuery(q);
+
+    auto* reply = getJson(url, lrclibHeaders());
+    trackReply(reqId, reply);
+
+    QObject::connect(reply, &QNetworkReply::finished, this, [this, reply, reqId] {
+        reply->deleteLater();
+        if (reqId != m_currentRequestId) {
+            return;
+        }
+        if (reply->error() != QNetworkReply::NoError) {
+            qCDebug(lcLyrics) << "lrclib /search error:" << reply->errorString();
+            tryNetEase(reqId);
+            return;
+        }
+
+        const QJsonArray arr = QJsonDocument::fromJson(reply->readAll()).array();
+        QJsonObject best;
+        qreal bestDiff = std::numeric_limits<qreal>::max();
+        for (const auto& v : arr) {
+            const auto o = v.toObject();
+            const auto synced = o.value(u"syncedLyrics"_s).toString();
+            const auto duration = o.value(u"duration"_s).toDouble();
+            if (synced.isEmpty()
+                || !lyricTitleMatches(m_title, o.value(u"trackName"_s).toString())
+                || !lyricArtistMatches(m_artist, o.value(u"artistName"_s).toString())
+                || !lyricDurationMatches(m_duration, duration)) {
+                continue;
+            }
+            const auto diff = qAbs(duration - m_duration);
+            if (diff < bestDiff) {
+                bestDiff = diff;
+                best = o;
+            }
+        }
+
+        if (best.isEmpty()) {
+            qCDebug(lcLyrics) << "lrclib search: no match for" << m_artist << "-" << m_title;
+            tryNetEase(reqId);
+            return;
+        }
+
+        const auto id = QString::number(static_cast<qint64>(best.value(u"id"_s).toDouble()));
+        const auto lrc = best.value(u"syncedLyrics"_s).toString();
+        writeCachedLrc(LyricsBackend::LRCLIB, id, lrc);
+        setLines(parseLrc(lrc), LyricsBackend::LRCLIB);
+        const LyricCandidate cand(LyricsBackend::LRCLIB, id, best.value(u"trackName"_s).toString(),
+            best.value(u"artistName"_s).toString(), best.value(u"albumName"_s).toString(),
+            best.value(u"duration"_s).toDouble());
+        appendCandidates({ cand });
+        m_selected = cand;
+        emit selectedCandidateChanged();
+        if (!m_settingFromPrefs) {
+            persistTrackPrefs();
+        }
+        setLoading(false);
+    });
+}
+
 void Lyrics::tryNetEase(int reqId) {
     if (reqId != m_currentRequestId) {
         return;
@@ -625,6 +787,150 @@ void Lyrics::tryNetEase(int reqId) {
         }
 
         fetchNetEaseLyricsById(QString::number(bestId), reqId);
+    });
+}
+
+void Lyrics::tryQQ(int reqId) {
+    if (reqId != m_currentRequestId) {
+        return;
+    }
+
+    setBackend(LyricsBackend::QQMusic);
+
+    QUrl url(u"https://c.y.qq.com/soso/fcgi-bin/client_search_cp"_s);
+    QUrlQuery q;
+    q.addQueryItem(u"format"_s, u"json"_s);
+    q.addQueryItem(u"p"_s, u"1"_s);
+    q.addQueryItem(u"n"_s, u"5"_s);
+    q.addQueryItem(u"w"_s, u"%1 %2"_s.arg(m_title, m_artist));
+    url.setQuery(q);
+
+    auto* reply = getJson(url, qqHeaders());
+    trackReply(reqId, reply);
+
+    QObject::connect(reply, &QNetworkReply::finished, this, [this, reply, reqId] {
+        reply->deleteLater();
+        if (reqId != m_currentRequestId) {
+            return;
+        }
+        if (reply->error() != QNetworkReply::NoError) {
+            qCDebug(lcLyrics) << "qq search error:" << reply->errorString();
+            tryKuwo(reqId);
+            return;
+        }
+
+        const auto list = QJsonDocument::fromJson(reply->readAll())
+                              .object()
+                              .value(u"data"_s)
+                              .toObject()
+                              .value(u"song"_s)
+                              .toObject()
+                              .value(u"list"_s)
+                              .toArray();
+        QString bestMid;
+        qreal bestDiff = std::numeric_limits<qreal>::max();
+        for (const auto& v : list) {
+            const auto song = v.toObject();
+            QStringList artists;
+            for (const auto& a : song.value(u"singer"_s).toArray()) {
+                artists.append(a.toObject().value(u"name"_s).toString());
+            }
+            const auto duration = song.value(u"interval"_s).toDouble();
+            const auto mid = song.value(u"songmid"_s).toString();
+            if (mid.isEmpty() || !lyricTitleMatches(m_title, song.value(u"songname"_s).toString())
+                || !lyricArtistMatches(m_artist, artists.join(u", "_s))
+                || !lyricDurationMatches(m_duration, duration)) {
+                continue;
+            }
+            const auto diff = qAbs(duration - m_duration);
+            if (diff < bestDiff) {
+                bestDiff = diff;
+                bestMid = mid;
+            }
+        }
+
+        if (bestMid.isEmpty()) {
+            qCDebug(lcLyrics) << "qq: no match for" << m_artist << "-" << m_title;
+            tryKuwo(reqId);
+            return;
+        }
+        fetchQQLyricsById(bestMid, reqId);
+    });
+}
+
+void Lyrics::tryKuwo(int reqId) {
+    if (reqId != m_currentRequestId) {
+        return;
+    }
+
+    setBackend(LyricsBackend::Kuwo);
+
+    QUrl url(u"https://search.kuwo.cn/r.s"_s);
+    QUrlQuery q;
+    q.addQueryItem(u"all"_s, u"%1 %2"_s.arg(m_title, m_artist));
+    q.addQueryItem(u"ft"_s, u"music"_s);
+    q.addQueryItem(u"itemset"_s, u"web_2013"_s);
+    q.addQueryItem(u"client"_s, u"kt"_s);
+    q.addQueryItem(u"pn"_s, u"0"_s);
+    q.addQueryItem(u"rn"_s, u"10"_s);
+    q.addQueryItem(u"rformat"_s, u"json"_s);
+    q.addQueryItem(u"encoding"_s, u"utf8"_s);
+    url.setQuery(q);
+
+    auto* reply = getJson(url, kuwoHeaders());
+    trackReply(reqId, reply);
+
+    QObject::connect(reply, &QNetworkReply::finished, this, [this, reply, reqId] {
+        reply->deleteLater();
+        if (reqId != m_currentRequestId) {
+            return;
+        }
+        if (reply->error() != QNetworkReply::NoError) {
+            qCDebug(lcLyrics) << "kuwo search error:" << reply->errorString();
+            setLoading(false);
+            return;
+        }
+
+        // Kuwo returns a Python-style dictionary, not strict JSON.
+        const auto body = QString::fromUtf8(reply->readAll());
+        const auto key = body.indexOf(u"abslist"_s);
+        const auto open = key < 0 ? -1 : body.indexOf(u'[', key);
+        const auto close = open < 0 ? -1 : body.lastIndexOf(u']');
+        if (open < 0 || close <= open) {
+            qCDebug(lcLyrics) << "kuwo: no result list";
+            setLoading(false);
+            return;
+        }
+
+        QString bestId;
+        qreal bestDiff = std::numeric_limits<qreal>::max();
+        const auto chunks = body.mid(open + 1, close - open - 1).split(u"},{"_s);
+        for (const auto& raw : chunks) {
+            const auto chunk = u"{"_s + raw + u"}"_s;
+            auto id = kuwoField(chunk, u"MUSICRID"_s);
+            if (id.startsWith(u"MUSIC_"_s)) {
+                id.remove(0, 6);
+            }
+            const auto duration = kuwoField(chunk, u"DURATION"_s).toDouble();
+            if (id.isEmpty()
+                || !lyricTitleMatches(m_title, kuwoField(chunk, u"SONGNAME"_s))
+                || !lyricArtistMatches(m_artist, kuwoField(chunk, u"ARTIST"_s))
+                || !lyricDurationMatches(m_duration, duration)) {
+                continue;
+            }
+            const auto diff = qAbs(duration - m_duration);
+            if (diff < bestDiff) {
+                bestDiff = diff;
+                bestId = id;
+            }
+        }
+
+        if (bestId.isEmpty()) {
+            qCDebug(lcLyrics) << "kuwo: no match for" << m_artist << "-" << m_title;
+            setLoading(false);
+            return;
+        }
+        fetchKuwoLyricsById(bestId, reqId);
     });
 }
 
@@ -772,6 +1078,125 @@ void Lyrics::fetchNetEaseLyricsById(const QString& id, int reqId) {
     });
 }
 
+void Lyrics::fetchQQLyricsById(const QString& mid, int reqId) {
+    QUrl url(u"https://c.y.qq.com/lyric/fcgi-bin/fcg_query_lyric_new.fcg"_s);
+    QUrlQuery q;
+    q.addQueryItem(u"songmid"_s, mid);
+    q.addQueryItem(u"format"_s, u"json"_s);
+    q.addQueryItem(u"nobase64"_s, u"1"_s);
+    url.setQuery(q);
+
+    auto* reply = getJson(url, qqHeaders());
+    trackReply(reqId, reply);
+
+    QObject::connect(reply, &QNetworkReply::finished, this, [this, reply, reqId, mid] {
+        reply->deleteLater();
+        if (reqId != m_currentRequestId) {
+            return;
+        }
+        if (reply->error() != QNetworkReply::NoError) {
+            qCDebug(lcLyrics) << "qq lyric error:" << reply->errorString();
+            chainNext(LyricsBackend::QQMusic, reqId);
+            return;
+        }
+
+        const auto body = reply->readAll();
+        const auto first = body.indexOf('{');
+        const auto last = body.lastIndexOf('}');
+        if (first < 0 || last < first) {
+            chainNext(LyricsBackend::QQMusic, reqId);
+            return;
+        }
+        auto lrc = QJsonDocument::fromJson(body.mid(first, last - first + 1))
+                       .object()
+                       .value(u"lyric"_s)
+                       .toString();
+        lrc.replace(u"&apos;"_s, u"'"_s);
+        lrc.replace(u"&quot;"_s, u"\""_s);
+        lrc.replace(u"&amp;"_s, u"&"_s);
+        const auto lines = parseLrc(lrc);
+        if (lines.isEmpty()) {
+            chainNext(LyricsBackend::QQMusic, reqId);
+            return;
+        }
+
+        writeCachedLrc(LyricsBackend::QQMusic, mid, lrc);
+        setLines(lines, LyricsBackend::QQMusic);
+        const LyricCandidate cand(
+            LyricsBackend::QQMusic, mid, m_title, m_artist, m_album, m_duration);
+        appendCandidates({ cand });
+        m_selected = cand;
+        emit selectedCandidateChanged();
+        if (!m_settingFromPrefs) {
+            persistTrackPrefs();
+        }
+        setLoading(false);
+    });
+}
+
+void Lyrics::fetchKuwoLyricsById(const QString& id, int reqId) {
+    QUrl url(u"https://m.kuwo.cn/newh5/singles/songinfoandlrc"_s);
+    QUrlQuery q;
+    q.addQueryItem(u"musicId"_s, id);
+    q.addQueryItem(u"httpsStatus"_s, u"1"_s);
+    url.setQuery(q);
+
+    auto* reply = getJson(url, kuwoHeaders());
+    trackReply(reqId, reply);
+
+    QObject::connect(reply, &QNetworkReply::finished, this, [this, reply, reqId, id] {
+        reply->deleteLater();
+        if (reqId != m_currentRequestId) {
+            return;
+        }
+        if (reply->error() != QNetworkReply::NoError) {
+            qCDebug(lcLyrics) << "kuwo lyric error:" << reply->errorString();
+            setLoading(false);
+            return;
+        }
+
+        const auto list = QJsonDocument::fromJson(reply->readAll())
+                              .object()
+                              .value(u"data"_s)
+                              .toObject()
+                              .value(u"lrclist"_s)
+                              .toArray();
+        QStringList encoded;
+        for (const auto& v : list) {
+            const auto line = v.toObject();
+            const auto text = line.value(u"lineLyric"_s).toString();
+            if (text.isEmpty()) {
+                continue;
+            }
+            const qint64 ms = qRound64(line.value(u"time"_s).toString().toDouble() * 1000.0);
+            encoded.append(u"[%1:%2.%3]%4"_s
+                               .arg(ms / 60000)
+                               .arg(ms / 1000 % 60, 2, 10, u'0')
+                               .arg(ms % 1000, 3, 10, u'0')
+                               .arg(text));
+        }
+        const auto lrc = encoded.join(u'\n');
+        const auto lines = parseLrc(lrc);
+        if (lines.isEmpty()) {
+            qCDebug(lcLyrics) << "kuwo: no lyrics for id" << id;
+            setLoading(false);
+            return;
+        }
+
+        writeCachedLrc(LyricsBackend::Kuwo, id, lrc);
+        setLines(lines, LyricsBackend::Kuwo);
+        const LyricCandidate cand(
+            LyricsBackend::Kuwo, id, m_title, m_artist, m_album, m_duration);
+        appendCandidates({ cand });
+        m_selected = cand;
+        emit selectedCandidateChanged();
+        if (!m_settingFromPrefs) {
+            persistTrackPrefs();
+        }
+        setLoading(false);
+    });
+}
+
 QNetworkReply* Lyrics::getJson(const QUrl& url, const QHash<QByteArray, QByteArray>& headers) {
     QNetworkRequest req(url);
     req.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::AlwaysNetwork);
@@ -888,6 +1313,10 @@ QString Lyrics::backendKey(LyricsBackend value) {
         return u"LRCLIB"_s;
     case LyricsBackend::NetEase:
         return u"NetEase"_s;
+    case LyricsBackend::QQMusic:
+        return u"QQMusic"_s;
+    case LyricsBackend::Kuwo:
+        return u"Kuwo"_s;
     case LyricsBackend::Auto:
     default:
         return u"Auto"_s;
@@ -903,6 +1332,12 @@ LyricsBackend Lyrics::backendFromKey(const QString& key) {
     }
     if (key.compare(u"NetEase"_s, Qt::CaseInsensitive) == 0) {
         return LyricsBackend::NetEase;
+    }
+    if (key.compare(u"QQMusic"_s, Qt::CaseInsensitive) == 0) {
+        return LyricsBackend::QQMusic;
+    }
+    if (key.compare(u"Kuwo"_s, Qt::CaseInsensitive) == 0) {
+        return LyricsBackend::Kuwo;
     }
     return LyricsBackend::Auto;
 }

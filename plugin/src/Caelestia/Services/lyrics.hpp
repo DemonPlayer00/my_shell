@@ -84,7 +84,10 @@ private:
 
     void tryLocal(int reqId);
     void tryLrclib(int reqId);
+    void tryLrclibSearch(int reqId);
     void tryNetEase(int reqId);
+    void tryQQ(int reqId);
+    void tryKuwo(int reqId);
     void chainNext(LyricsBackend justFailed, int reqId);
 
     void searchLrclibCandidates(int reqId);
@@ -92,6 +95,8 @@ private:
 
     void fetchLrclibById(const QString& id, int reqId);
     void fetchNetEaseLyricsById(const QString& id, int reqId);
+    void fetchQQLyricsById(const QString& mid, int reqId);
+    void fetchKuwoLyricsById(const QString& id, int reqId);
 
     QNetworkReply* getJson(const QUrl& url, const QHash<QByteArray, QByteArray>& headers = {});
     void trackReply(int reqId, QNetworkReply* reply);
