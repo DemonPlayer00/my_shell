@@ -1,21 +1,48 @@
 # Local changes
 
-This branch (`local`) is based on the Caelestia shell revision shipped by the
-installed `caelestia-shell` package (2.5.0 / d999d48) with local customisations
-mirrored from `~/.config/quickshell/caelestia`.
+`local` 分支 = 上游 v2.6.0 (`e357dfb`) + 本地补丁。上游提交保持原样，本地改动
+全部以 `local:` / `feat:` / `fix:` 提交叠加在上游之上，便于随时
+`git rebase upstream/main`。
 
-Main customisations:
+## 2026-12-13 重放到 v2.6.0
+
+- 丢弃 6 个已过时或被后续提交抵消的提交：中文硬编码翻译、自建 i18n 覆盖模块、
+  层模糊壁纸（其后自带 revert）、fcitx5 KimPanel 前端（其后自带移除）、
+  语言切换补丁（被官方目录机制取代）。
+- i18n 改为官方 gettext 目录形式：源码英文 + `trs/zh_CN.po` + 空 `en.po`。
+- 锁屏静态快照移植到 v2.6.0 的 `SessionManager.lockRequested` 架构。
+- 键盘布局提示忽略 fcitx5/wtype 的合成键盘设备。
+
+## i18n（官方目录）
+
+- QML 源码使用英文 msgid，调用 `Tr.tr` / `Tr.trCtx` / `Tr.trN`。
+- `plugin/src/Caelestia/I18n/trs/zh_CN.po`：简体中文目录（838 条，739 条已译）。
+- `plugin/src/Caelestia/I18n/trs/en.po`：空目录（英文即源语言），作用仅是让
+  Nexus「语言和地区」菜单同时出现 English 选项。
+- `scripts/trs.fish` 用 `msgfmt` 编译 `.mo`，经 CMake `RESOURCES` 内嵌进
+  `libcaelestia-i18nplugin.so`；可选语言列表由可用 `.mo` 自动生成。
+- C++ 侧提示语（配置保存、键盘布局等）与 QML 共用同一目录。
+- 更新翻译：
+
+  ```sh
+  fish scripts/trs.fish raw
+  msgmerge -U plugin/src/Caelestia/I18n/trs/zh_CN.po \
+      plugin/src/Caelestia/I18n/trs/raw.pot
+  msgfmt --check-format -o /tmp/zh_CN.mo plugin/src/Caelestia/I18n/trs/zh_CN.po
+  ```
+
+## 主要功能补丁
+
 - `modules/osd/Content.qml` – speaker/microphone device lists, per-device volume,
   category headers, selector styling, all sinks/sources listed
 - `modules/launcher/services/Apps.qml` – inject `DISPLAY=:0` when launching apps
 - `modules/bar/popouts/*` – clipboard popout, audio popout device volumes, etc.
 - `components/controls/FilledSlider.qml` – custom horizontal slider
+- `modules/lock/*` – static blurred screenshot as the lock background
+- `plugin/src/Caelestia/Services/lyrics.cpp` – QQ/Kuwo lyric fallbacks
 - misc. bar / dashboard / window-info tweaks
 
-Update flow: `git fetch origin`, then `git diff --stat local..origin/main`
-and `git merge origin/main` on this branch to see/resolve conflicts.
-
-## Deploy
+## 部署
 
 ```sh
 rsync -a shell.qml modules components services utils assets LICENSE \
@@ -23,17 +50,10 @@ rsync -a shell.qml modules components services utils assets LICENSE \
 caelestia shell -r -d
 ```
 
-## i18n (zh/en)
+当前实际部署方式为本地 pacman 包（`~/build/caelestia-local/`），
+`/etc/xdg/quickshell/caelestia` 由包安装。
 
-- `qmlimports/Caelestia/I18n/` shadows the compiled `Caelestia.I18n` module via
-  `QML_IMPORT_PATH` (set in `~/.config/hypr/hyprland/env.lua`).
-- Source QML strings stay Chinese; `translations.js` maps them to English (~680 entries).
-- `Tr.language` is wired to `GlobalConfig.general.language`, so the Nexus
-  “Region & Language” page (Auto / English / 中文) controls the UI language.
-- Limitation: external PipeWire device descriptions and untranslated marked
-  strings remain as provided.
-
-## Reuse fixes
+## 复用修复
 
 - OSD sink/source rows share an inline `DeviceRow` component and slider size properties.
 - `Audio.qml` uses a single `setNodeVolume()` helper for sink/source/per-device volume.
@@ -60,6 +80,5 @@ caelestia shell -r -d
 
 - Microphone (PwNode source) volume changes and mute toggles now play the feedback
   sound through the default output sink instead of the input node.
-- `setNodeMuted` routes
-  source feedback to `sink`.
+- `setNodeMuted` routes source feedback to `sink`.
 - Added `audio.toggleSourceMute` IPC.
