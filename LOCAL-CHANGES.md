@@ -31,6 +31,16 @@
   msgfmt --check-format -o /tmp/zh_CN.mo plugin/src/Caelestia/I18n/trs/zh_CN.po
   ```
 
+## OSD 滚轮
+
+- 右侧 OSD 的每一行（扬声器/麦克风/背光）整行都是滚轮热区：
+  扬声器/麦克风按 `services.audioIncrement`、背光按 `services.brightnessIncrement`
+  步进调节，并做 `0..maxVolume` / `0..1` 钳制。
+- 子项（图标/名称 MouseArea、滑条 Slider）会消费滚轮，因此各自挂处理器，
+  声音行共用 `scrollAdjust()`。
+- 左侧 bar 的滚轮监听已移除（原按上下半屏调音量/背光，并含 workspace 滚动）；
+  `bar.scrollActions` 配置项保留但不再生效。
+
 ## 主要功能补丁
 
 - `modules/osd/Content.qml` – speaker/microphone device lists, per-device volume,
