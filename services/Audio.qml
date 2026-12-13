@@ -86,11 +86,13 @@ Singleton {
         // Feedback always comes out of an output device: microphones/other
         // sources use the default sink; per-device sinks play on themselves,
         // while the default sink is already covered by onVolumeChanged.
-        // 静音/零音量时不要有提示音，虚拟 sink 走默认输出。
+        // 静音/零音量时不要有提示音。
         if (!feedback || volume <= 0.0001 || node.audio.muted)
             return;
 
-        if (!node.isSink || root.isVirtualSink(node))
+        // 由该 sink 自己发声；虚拟 sink 会把声音混到所有输出。
+        // 默认 sink 的音量变化已由 onVolumeChanged 触发反馈，避免重复。
+        if (!node.isSink)
             playFeedback(sink);
         else if (node !== sink)
             playFeedback(node);
@@ -103,13 +105,13 @@ Singleton {
         node.audio.muted = muted;
 
         // Only output devices play feedback, and only when the result is
-        // audible:静音动作本身不再发声；虚拟 sink 的静音不会让物理设备静音，
-        // 也不能借默认输出发出提示音。
-        if (!node.isSink || root.isVirtualSink(node))
+        // audible:静音动作本身不发声；取消静音时由该设备自己发声。
+        // 虚拟 sink（All sinks）通过它自己播放 → 所有输出设备都会响。
+        if (!node.isSink)
             return;
 
         if (muted) {
-            if (node !== sink)
+            if (!root.isVirtualSink(node) && node !== sink)
                 playFeedback(sink);
         } else if (node.audio.volume > 0.0001) {
             playFeedback(node);
