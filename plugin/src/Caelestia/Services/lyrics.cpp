@@ -114,6 +114,8 @@ constexpr qreal k_indexFudge = 0.1;
 
 [[nodiscard]] bool lyricArtistMatches(const QString& wanted, const QString& candidate) {
     const auto a = lyricArtistKeys(wanted);
+    if (a.isEmpty())
+        return true;
     const auto b = lyricArtistKeys(candidate);
     for (const auto& x : a) {
         for (const auto& y : b) {
@@ -605,7 +607,8 @@ void Lyrics::tryLrclib(int reqId) {
     QUrl url(u"https://lrclib.net/api/get"_s);
     QUrlQuery q;
     q.addQueryItem(u"track_name"_s, m_title);
-    q.addQueryItem(u"artist_name"_s, m_artist);
+    if (!m_artist.isEmpty())
+        q.addQueryItem(u"artist_name"_s, m_artist);
     if (!m_album.isEmpty()) {
         q.addQueryItem(u"album_name"_s, m_album);
     }
@@ -671,7 +674,8 @@ void Lyrics::tryLrclibSearch(int reqId) {
     QUrl url(u"https://lrclib.net/api/search"_s);
     QUrlQuery q;
     q.addQueryItem(u"track_name"_s, m_title);
-    q.addQueryItem(u"artist_name"_s, m_artist);
+    if (!m_artist.isEmpty())
+        q.addQueryItem(u"artist_name"_s, m_artist);
     url.setQuery(q);
 
     auto* reply = getJson(url, lrclibHeaders());
@@ -743,7 +747,7 @@ void Lyrics::tryNetEase(int reqId) {
 
     QUrl url(u"https://music.163.com/api/search/get"_s);
     QUrlQuery q;
-    q.addQueryItem(u"s"_s, u"%1 %2"_s.arg(m_title, m_artist));
+    q.addQueryItem(u"s"_s, m_artist.isEmpty() ? m_title : u"%1 %2"_s.arg(m_title, m_artist));
     q.addQueryItem(u"type"_s, u"1"_s);
     q.addQueryItem(u"limit"_s, u"5"_s);
     url.setQuery(q);
@@ -800,7 +804,7 @@ void Lyrics::tryQQ(int reqId) {
     QJsonObject searchParam{
         { u"num_per_page"_s, 10 },
         { u"page_num"_s, 1 },
-        { u"query"_s, u"%1 %2"_s.arg(m_title, m_artist) },
+        { u"query"_s, m_artist.isEmpty() ? m_title : u"%1 %2"_s.arg(m_title, m_artist) },
         { u"search_type"_s, 0 },
     };
     QJsonObject searchReq{
@@ -881,7 +885,7 @@ void Lyrics::tryKuwo(int reqId) {
 
     QUrl url(u"https://search.kuwo.cn/r.s"_s);
     QUrlQuery q;
-    q.addQueryItem(u"all"_s, u"%1 %2"_s.arg(m_title, m_artist));
+    q.addQueryItem(u"all"_s, m_artist.isEmpty() ? m_title : u"%1 %2"_s.arg(m_title, m_artist));
     q.addQueryItem(u"ft"_s, u"music"_s);
     q.addQueryItem(u"itemset"_s, u"web_2013"_s);
     q.addQueryItem(u"client"_s, u"kt"_s);
@@ -991,7 +995,7 @@ void Lyrics::searchNetEaseCandidates(int reqId) {
 
     QUrl url(u"https://music.163.com/api/search/get"_s);
     QUrlQuery q;
-    q.addQueryItem(u"s"_s, u"%1 %2"_s.arg(m_title, m_artist));
+    q.addQueryItem(u"s"_s, m_artist.isEmpty() ? m_title : u"%1 %2"_s.arg(m_title, m_artist));
     q.addQueryItem(u"type"_s, u"1"_s);
     q.addQueryItem(u"limit"_s, u"5"_s);
     url.setQuery(q);
