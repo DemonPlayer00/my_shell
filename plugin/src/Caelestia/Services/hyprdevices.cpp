@@ -113,11 +113,23 @@ bool HyprKeyboard::updateLastIpcObject(const QJsonObject& object) {
         dirty = true;
         emit layoutChanged();
     }
-    if (last.value(u"active_keymap"_s) != object.value(u"active_keymap"_s)) {
+    const auto keymap = object.value(u"active_keymap"_s).toString();
+    if (last.value(u"active_keymap"_s) != keymap) {
         dirty = true;
         emit activeKeymapChanged();
-        if (isMain && !last.value(u"active_keymap"_s).toString().isEmpty())
-            toastKbLayout(object.value(u"active_keymap"_s).toString());
+
+        // Only the main, physical keyboard carries a user-visible layout change.
+        // Synthetic keyboards register as "hl-virtual-keyboard*" (fcitx5, wtype)
+        // and Hyprland reports their keymap as the "error" sentinel while they
+        // attach; toasting that produced "Layout changed to: error".
+        // Also validate the NEW value: the old emptiness check looked at the
+        // previous keymap, so a device whose first keymap was already bogus
+        // slipped through.
+        const auto deviceName = object.value(u"name"_s).toString();
+        const auto synthetic = deviceName.startsWith(u"hl-virtual-keyboard"_s);
+        const auto validKeymap = !keymap.isEmpty() && keymap != u"error"_s && keymap != u"??"_s;
+        if (isMain && !synthetic && validKeymap)
+            toastKbLayout(keymap);
     }
     if (last.value(u"capsLock"_s) != object.value(u"capsLock"_s)) {
         dirty = true;

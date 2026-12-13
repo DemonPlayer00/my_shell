@@ -23,7 +23,15 @@ Singleton {
         return isSpecialWorkspace(t?.workspace ?? null) || focusedWorkspace?.toplevels.values.length > 0 ? t : null;
     }
 
-    readonly property HyprKeyboard keyboard: extras.devices.keyboards.find(kb => kb.main) ?? null
+    // fcitx5/wtype attach a synthetic "hl-virtual-keyboard*" device that Hyprland
+    // may flag as main while reporting the "error" sentinel keymap. Prefer the
+    // physical main keyboard so the bar indicator and lock screen never show a
+    // bogus layout name (they used to display "??" / "error").
+    readonly property HyprKeyboard keyboard: {
+        const kbs = extras.devices.keyboards;
+        const physical = kb => !kb.name.startsWith("hl-virtual-keyboard");
+        return kbs.find(kb => kb.main && physical(kb)) ?? kbs.find(kb => kb.main) ?? kbs.find(kb => physical(kb)) ?? null;
+    }
     readonly property bool capsLock: keyboard?.capsLock ?? false
     readonly property bool numLock: keyboard?.numLock ?? false
     readonly property string defaultKbLayout: keyboard?.layout.split(",")[0] ?? "??"
