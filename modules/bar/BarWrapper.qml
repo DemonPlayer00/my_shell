@@ -32,10 +32,6 @@ Item {
         (content.item as Bar)?.checkPopout(y);
     }
 
-    function handleWheel(y: real, angleDelta: point): void {
-        (content.item as Bar)?.handleWheel(y, angleDelta);
-    }
-
     clip: true
     visible: width > Config.border.thickness
     implicitWidth: fullscreen ? 0 : Config.border.thickness
