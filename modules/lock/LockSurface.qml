@@ -182,9 +182,12 @@ WlSessionLockSurface {
     Component {
         id: snapshotBackground
 
-        CachingImage {
+        Image {
             anchors.fill: parent
-            path: root.backgroundPath || Wallpapers.current
+            source: root.backgroundPath || Wallpapers.current
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: false
+            cache: false
         }
     }
 
