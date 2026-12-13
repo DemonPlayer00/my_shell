@@ -15,7 +15,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
 
 #. TRANSLATORS: %1 = name of the selected file
 #: components/filedialog/CurrentItem.qml
@@ -491,7 +491,7 @@ msgstr "未知艺术家"
 #, qt-format
 msgctxt "system uptime"
 msgid "up %1"
-msgstr ""
+msgstr "已运行 %1"
 
 #: modules/dashboard/Media.qml modules/lock/Media.qml
 msgid "Nothing playing"
@@ -1010,7 +1010,7 @@ msgstr "用户：%1"
 #: modules/lock/Fetch.qml
 #, qt-format
 msgid "UP  : %1"
-msgstr ""
+msgstr "已运行：%1"
 
 #. TRANSLATORS: keep the label padded to 4 chars, (+) marks charging
 #: modules/lock/Fetch.qml

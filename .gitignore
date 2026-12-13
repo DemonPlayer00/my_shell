@@ -8,3 +8,4 @@ plugin/src/Caelestia/I18n/trs/raw.pot
 /packaging/src/
 /packaging/pkg/
 /packaging/*.pkg.tar.zst
+/packaging/caelestia-shell/
