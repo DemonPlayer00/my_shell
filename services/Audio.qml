@@ -55,7 +55,12 @@ Singleton {
     }
 
     function playFeedback(target: PwNode): void {
-        feedbackTarget = target?.name ?? sink?.name ?? "";
+        // 只有真正可听的输出才给反馈：静音或音量为 0 时不发声
+        const t = target ?? sink;
+        if (!t || t.audio?.muted || !((t.audio?.volume ?? 0) > 0.0001))
+            return;
+
+        feedbackTarget = t.name ?? sink?.name ?? "";
         if (!feedbackReady)
             return;
 
@@ -74,34 +79,40 @@ Singleton {
         if (!node?.ready || !node.audio)
             return;
 
-        node.audio.muted = false;
-        node.audio.volume = Math.max(0, Math.min(GlobalConfig.services.maxVolume, newVolume));
+        // 保留静音状态：调节静音设备的音量不应自动恢复声音
+        const volume = Math.max(0, Math.min(GlobalConfig.services.maxVolume, newVolume));
+        node.audio.volume = volume;
 
         // Feedback always comes out of an output device: microphones/other
         // sources use the default sink; per-device sinks play on themselves,
         // while the default sink is already covered by onVolumeChanged.
-        if (feedback) {
-            if (!node.isSink)
-                playFeedback(sink);
-            else if (node !== sink)
-                playFeedback(node);
-        }
+        // 静音/零音量时不要有提示音，虚拟 sink 走默认输出。
+        if (!feedback || volume <= 0.0001 || node.audio.muted)
+            return;
+
+        if (!node.isSink || root.isVirtualSink(node))
+            playFeedback(sink);
+        else if (node !== sink)
+            playFeedback(node);
     }
 
     function setNodeMuted(node: PwNode, muted: bool): void {
         if (!node?.ready || !node.audio || node.audio.muted === muted)
             return;
 
-        // Only output devices play the mute feedback; microphone mute toggles
-        // stay silent.
+        node.audio.muted = muted;
+
+        // Only output devices play feedback, and only when the result is
+        // audible:静音动作本身不再发声；虚拟 sink 的静音不会让物理设备静音，
+        // 也不能借默认输出发出提示音。
+        if (!node.isSink || root.isVirtualSink(node))
+            return;
+
         if (muted) {
-            if (node.isSink)
+            if (node !== sink)
                 playFeedback(sink);
-            node.audio.muted = true;
-        } else {
-            node.audio.muted = false;
-            if (node.isSink)
-                playFeedback(node);
+        } else if (node.audio.volume > 0.0001) {
+            playFeedback(node);
         }
     }
 
@@ -257,6 +268,10 @@ Singleton {
         // USB DACs/headsets and Bluetooth audio are external sound cards.
         // Internal HDA/PCI devices are the fallback.
         return name.includes("usb-") || name.includes("bluez_") || name.includes("bluetooth");
+    }
+
+    function isVirtualSink(node: PwNode): bool {
+        return node?.isSink && root.nodeName(node).startsWith("virtual_");
     }
 
     function isPhysicalSink(node: PwNode): bool {
