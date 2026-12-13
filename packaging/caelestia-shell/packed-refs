@@ -1,0 +1,93 @@
+# pack-refs with: peeled fully-peeled sorted 
+429ae42e8bccd1aa8418dad3433f400b0a8f5625 refs/heads/backup/pre-rebase-20261213
+b30abac947e2ce6916d6c1c7b71a45323785be03 refs/heads/backup/pre-reorg-20261211
+48e745e202082ff471d82ad795d2b0cefb52939b refs/heads/backup/pre-split-20261211
+69abad269eed7c5f8e16c7548e8fa36e304cfbaa refs/heads/local
+795e435086ecc938d3d2cdaede42a0dcaf081170 refs/heads/main
+1e568e7612e420a7ee90ea9246c9a6d69e3ce54b refs/remotes/origin/local
+795e435086ecc938d3d2cdaede42a0dcaf081170 refs/remotes/origin/main
+e357dfb27efd6fdc1313cf6f39e6003df4429a3b refs/remotes/upstream/HEAD
+124742d74d94b8ba531275bc5084301b41332f98 refs/remotes/upstream/archive-astal
+607f20343e3aabadc49e8baf04715eabedada171 refs/remotes/upstream/archive-nogaps
+82184c8746f0a1c5d764f83c64d71d1d1a98fc15 refs/remotes/upstream/build/cmake-version-handling
+62e03acf7006b2f0650eb8a86d6d59025941e0a3 refs/remotes/upstream/build/lib-cmake
+b95742c7f180cfeb1854cd4467a1afb415634cc2 refs/remotes/upstream/chore/template-literal-aware-lint
+e832623ab09d4a8359900c54212efe88132fd4fa refs/remotes/upstream/feat/allow-video-pfps
+9a8d7dd71d74469ec5e010c385fa38d07660e15c refs/remotes/upstream/feat/aot-compilation
+d8f75ed4a562efcc6988a544348cf6d5212d62bc refs/remotes/upstream/feat/custom-notif-actions
+67119d8815cb264e16df7cebd8618265d510fd07 refs/remotes/upstream/feat/improve-file-dialog
+3ca9dd51f75c7e38937d852540f0ba17813ebc56 refs/remotes/upstream/feat/improve-region-picker
+95d0b6c19511bffa6d864002a724a48c40cdf0cf refs/remotes/upstream/feat/notif-models
+4e288c54a3b039154d19fe8a2064a174eb634405 refs/remotes/upstream/feat/plugins
+44d8d534b781c22a4fcd4527917e081ce0bac908 refs/remotes/upstream/feat/scheme-cpp
+ad2ee74c827fdfb6cfdb1850317a0d3899ba414d refs/remotes/upstream/feat/standalone-pick-annotate
+6d38da1e024217c728e42d9cb3f78574fb0dd4f3 refs/remotes/upstream/feat/wire-lib-record
+6c9d8f02c78adac8fd64c65a53e82a7561df6198 refs/remotes/upstream/fix/notifs-invoke-click
+51bd04d2ae1d69f228962ed9b7be6b13b3aa19dd refs/remotes/upstream/fix/unresolved-qml-types
+e357dfb27efd6fdc1313cf6f39e6003df4429a3b refs/remotes/upstream/main
+440deff837aaf9ce993a69353d666e8c9a745f5f refs/remotes/upstream/perf/async-video-thumbnailing
+5704bf8ba33a05a194a0e1ebc7d8de2c77df35b8 refs/remotes/upstream/refactor/lib-file-watcher
+2bfd38bab4fd33297e7ed980f2c49446cfef9ef6 refs/remotes/upstream/refactor/lib-multimedia
+fa3df091d16043447e4de069c58c3139998756d2 refs/remotes/upstream/refactor/notif-ui
+2fe869f244fe1f5a6829af3f3c5ef2373b476207 refs/remotes/upstream/refactor/per-monitor-popup-notifs
+70ecb7c717fa82cb17d79684025d032f70567a5d refs/remotes/upstream/refactor/scheme-migrate
+e357dfb27efd6fdc1313cf6f39e6003df4429a3b refs/remotes/upstream/stable
+2d0d74e099336fa7f099319cf7c24a74474730a8 refs/tags/v1.0.0
+^60e67e85058ddc166ffea8e652752e0c1a0a8539
+b4853573ac9c604eea8512738dfaccc606c197af refs/tags/v1.1.0
+^84cb2f694b4cd96fc758c81e2bdff1dbe8d14ff1
+d32ce9bc225753ce3728feeb940e0699e4c84b2e refs/tags/v1.1.1
+^e405bf8d5a442cf6ccf7e8c87c0523dc671c6063
+c145487ff4ecb107f8734011765bf0845a138921 refs/tags/v1.2.0
+^2bd7089310ae9d2eba9428e5d617f0d4d50e94ae
+dcfca49eb50e99a84f1dfce100b85b9a97afa568 refs/tags/v1.2.1
+^15def897b20919e4e7acef58b9f56c879f12bba9
+c5386a1040a2a0664685902b715e634a7e95d634 refs/tags/v1.3.0
+^60237cb288821d4cc3379729251179c14534f7bb
+13b42cb0189adbde5b0ed286e6bdbb5f898274d0 refs/tags/v1.3.1
+^1466adc629b00aa1484d146b4416c50c8b281570
+d4c43f34a39b7738d8bf42d746d8ad6de6be98bf refs/tags/v1.3.2
+^423ca87181d4d9ff06714cd30d81feb246a88c7a
+32e52cec01cbaa54720725b802b5587622b26803 refs/tags/v1.3.3
+^bfd149b256d1364ec320c8a0307966b5d4fde826
+d494ec89091b707960f7c63b1bd8b9b50d242890 refs/tags/v1.3.4
+^11282f6abe32f9671dc0a7ce49d64bc4f2d79e6b
+efe5bfdc4e4b867e67ea0350f8cf3d2f369d0cd0 refs/tags/v1.4.0
+^04bfc87f65d6e13b287358e1024d9bbc055b0c58
+0f1244d296abee35b8dc5cd675910295fb8ec60c refs/tags/v1.4.1
+^2d000c1052e50c6a1c36db91d998bc6fa4b1ba59
+8e598b8ed1baee2496b9a7c8b569e42c4faf8e26 refs/tags/v1.4.2
+^9d7f0c48cebec02aaf2ca780b89a763ce91f8624
+339b6102e08095b9696db8fe5b47184259ef8364 refs/tags/v1.5.0
+^46174d1934370b2f4a7da43a3dbc0289c14a5a2d
+71e4d5f43e77340367011680f33f9408f954c47c refs/tags/v1.5.1
+^3c819cac1bfe09c873412d12a05625b923f063fb
+2dc5ab3845324c0318a2c14e343eb4bb6beea8dc refs/tags/v1.5.2
+^36aac876cca81c992b7d412d3639ac56fd25bd02
+032063354ab61ef3993784b13e47942a8ddf97c5 refs/tags/v1.6.0
+^31c484b041fdc686d37b81005750c3b880734cc9
+d1db90fd19ceaa0bb67a0fa46f1ef8306fd11a63 refs/tags/v1.6.1
+^b94ee8d41bad1ea59395d6184425036fa7121bc5
+f51ac2ed2f90252e8b4599404ac27c7d5086758e refs/tags/v1.6.2
+^efc08759ceaeddc2c571d868c623995270ac365d
+edbc9ecfd3c48c1b99c0df68962e2887b515e8b2 refs/tags/v2.0.0
+^21a67d3671e014ef869de2a941d5176d11438661
+36aac876cca81c992b7d412d3639ac56fd25bd02 refs/tags/v2.0.0-april-fools
+da44c9cff82545e9f98cce3ffb009eaae66ca9ed refs/tags/v2.0.1
+^8f49fdb4057c65fb7e591cdc5195d28086e56eb7
+0cf8c609bcbb23df05e4b59ea3e84a5f6522f16d refs/tags/v2.0.2
+^c781c47ae87c6d9c8a224d28f3ab535f720c9c6b
+f9ee55a77816e18f9db2df92237f352956c51fca refs/tags/v2.0.3
+^f06e143fdf6a6c92a7621aa86d3ae02d09c77834
+bec8cba9f85fce92cb2af83103b83220aee27555 refs/tags/v2.1.0
+^90a1b4662f6786e6091ee0b29c7b1431e2ff0bf6
+dbc9ae8204497316d09b609c4ae2adf8377858ad refs/tags/v2.2.0
+^dbb6d6c029021145422255dee6cd7ba607be3a20
+c99f9755770ee48c5ea613833bc5376b4f4f740e refs/tags/v2.3.0
+^94d5eb9e6fe9c6b1f69e663d9ed410a441e2d67f
+15c41f3e19818199f653aa7dcec81d49affd7152 refs/tags/v2.4.0
+^24aa15eefdb146350d2548c0a015b04eddbd1008
+96470e43def69ceb5be106a1e53fa62beeed3fb9 refs/tags/v2.5.0
+^d999d4878ee4cec134168e60d913714566a8cfa6
+6fd40ab8527d072686ea9f8e2376ad81dfea16cd refs/tags/v2.6.0
+^e357dfb27efd6fdc1313cf6f39e6003df4429a3b

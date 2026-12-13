@@ -64,23 +64,22 @@ caelestia shell -r -d
 | 依赖 | `caelestia-shell-local` → `caelestia-cli-local` | 互相依赖 |
 | 防误装 | `conflicts=('caelestia-shell', …)` | — |
 
-- 构建目录：`~/build/caelestia-local/{caelestia-shell,caelestia-cli}`
-  - `_src` 指向本仓库 `/var/www/caelestia-shell` 与 `/var/www/caelestia-cli`
-  - 版本号：上游版本 + `+local.N`（例如 `2.6.0+local.3-2`），`pkgrel` 表示打包修订
+- 构建定义在本仓库内：`packaging/`（`PKGBUILD` + `build.sh` +
+  `caelestia-shell-local.install` + 规范 `README.md`）；cli 同理在其仓库。
+- 版本号**由 git 自动推导**：`pkgver = <上游 tag 去掉 v>+local.<tag 之后的提交数>`
+  （至少 1），`pkgrel` 仅用于纯打包修订，禁止手改 `pkgver`。
+- 源为本地仓库 `git+file://…（#branch=local）`，不联网。
 - AUR 包已从系统移除；`IgnorePkg` 已清空，**不需要**靠忽略规则维持现状：
   yay 只按已安装包名匹配 AUR，`*-local` 在 AUR 不存在，因此永远不会被更新或覆盖。
 - 更新流程：
 
   ```sh
   cd /var/www/caelestia-shell && git pull        # 或 rebase upstream/main
-  cd ~/build/caelestia-local/caelestia-shell
-  sed -i 's/pkgver=.*/pkgver=2.6.0+local.4/' PKGBUILD
-  rm -rf src pkg && makepkg -f
-  sudo pacman -U caelestia-shell-local-*.pkg.tar.zst
+  cd packaging && ./build.sh -i                  # 构建并用 pacman 安装
+  caelestia shell -r -d                          # 重启 shell
   ```
 
-- 回滚：`~/build/caelestia-local/` 保留历次构建的 `.pkg.tar.zst`，
-  `sudo pacman -U <旧包>` 即可回退。
+- 回滚：保留历史 `.pkg.tar.zst`，`sudo pacman -U <旧包>` 即可回退。
 - 唯一能让 AUR 版本进入系统的路径是显式 `yay -S caelestia-shell`，
   此时 `conflicts` 会要求先移除本地包。
 

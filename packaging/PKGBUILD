@@ -1,0 +1,77 @@
+# Maintainer: local build — not an AUR package
+#
+# 规范见同目录 README.md。要点：
+#   * 包名带 -local，与 AUR 的 caelestia-shell 是两个项目
+#   * pkgver 自动从 git 推导：<上游 tag>+local.<tag 之后的提交数>（至少 1）
+#   * 源仓库 = 本 PKGBUILD 所在仓库（packaging/ 的上一级），分支 local
+pkgname=caelestia-shell-local
+pkgrel=1
+pkgdesc='Caelestia shell, self-built from the local fork (v2.6.0 + zh_CN i18n + patches)'
+arch=('x86_64')
+url='https://github.com/caelestia-dots/shell'
+license=('GPL-3.0-only')
+
+_src="$(realpath "$(dirname "${BASH_SOURCE[0]}")/..")"
+_tag=$(git -C "$_src" describe --tags --abbrev=0 --match 'v[0-9]*')
+_n=$(git -C "$_src" rev-list --count "${_tag}..HEAD")
+[ "$_n" -lt 1 ] && _n=1
+pkgver="${_tag#v}+local.${_n}"
+
+depends=(
+    'caelestia-cli-local'
+    'quickshell-git'
+    'glibc'
+    'gcc-libs'
+    'ddcutil'
+    'brightnessctl'
+    'libcava'
+    'networkmanager'
+    'lm_sensors'
+    'aubio'
+    'libpipewire'
+    'libqalculate'
+    'power-profiles-daemon'
+    'ttf-material-symbols-variable'
+    'ttf-rubik-vf'
+    'ttf-cascadia-code-nerd'
+    'qt6-base'
+    'qt6-declarative'
+    'qt6-imageformats'
+    'qt6-multimedia'
+    'qt6-m3shapes-git'
+    'swappy'
+    'fish'
+    'bash'
+)
+optdepends=(
+    'asdbctl: controlling the brightness of Apple Studio Displays'
+    'fprintd: fingerprint unlock for the lock screen'
+    'howdy-next: face unlock for the lock screen'
+)
+makedepends=('cmake' 'ninja' 'qt6-shadertools' 'gettext' 'fish')
+# 与 AUR 同名包互斥：误装时必须先移除本地包（显式选择）
+conflicts=('caelestia-shell' 'caelestia-shell-git' 'caelestia-shell-debug')
+options=(!debug)
+install='caelestia-shell-local.install'
+
+source=("caelestia-shell::git+file://${_src}#branch=local")
+sha256sums=('SKIP')
+
+build() {
+    cd "${srcdir}/caelestia-shell"
+
+    cmake -B build -G Ninja \
+        -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+        -DCMAKE_INSTALL_PREFIX=/ \
+        -DVERSION="${pkgver%%+*}" \
+        -DGIT_REVISION="$(git rev-parse --short HEAD)" \
+        -DDISTRIBUTOR="local package (pacman)"
+    cmake --build build
+}
+
+package() {
+    cd "${srcdir}/caelestia-shell"
+
+    DESTDIR="$pkgdir" cmake --install build
+    install -Dm644 LICENSE "$pkgdir"/usr/share/licenses/$pkgname/LICENSE
+}

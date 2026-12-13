@@ -1,0 +1,9 @@
+[core]
+	repositoryformatversion = 0
+	filemode = true
+	bare = true
+[remote "origin"]
+	url = file:///var/www/caelestia-shell
+	tagOpt = --no-tags
+	fetch = +refs/*:refs/*
+	mirror = true
