@@ -187,9 +187,9 @@ Singleton {
 
     function getStreamName(stream: PwNode): string {
         if (!stream)
-            return Tr.trCtx("未知", "unknown audio stream");
+            return Tr.trCtx("Unknown", "unknown audio stream");
         // Try application name first, then description, then name
-        return stream.properties["application.name"] || stream.description || stream.name || Tr.trCtx("未知应用", "unknown application audio stream");
+        return stream.properties["application.name"] || stream.description || stream.name || Tr.trCtx("Unknown application", "unknown application audio stream");
     }
 
     function refreshNodes(): void {
@@ -318,10 +318,10 @@ Singleton {
         if (!sink?.ready)
             return;
 
-        const newSinkName = sink.description || sink.name || Tr.trCtx("未知设备", "unknown audio device");
+        const newSinkName = sink.description || sink.name || Tr.trCtx("Unknown device", "unknown audio device");
 
         if (previousSinkName && previousSinkName !== newSinkName && GlobalConfig.utilities.toasts.audioOutputChanged)
-            Toaster.toast(Tr.tr("音频输出已更改"), Tr.tr("现在使用：%1").arg(newSinkName), "volume_up");
+            Toaster.toast(Tr.tr("Audio output changed"), Tr.tr("Now using: %1").arg(newSinkName), "volume_up");
 
         previousSinkName = newSinkName;
     }
@@ -330,10 +330,10 @@ Singleton {
         if (!source?.ready)
             return;
 
-        const newSourceName = source.description || source.name || Tr.trCtx("未知设备", "unknown audio device");
+        const newSourceName = source.description || source.name || Tr.trCtx("Unknown device", "unknown audio device");
 
         if (previousSourceName && previousSourceName !== newSourceName && GlobalConfig.utilities.toasts.audioInputChanged)
-            Toaster.toast(Tr.tr("音频输入已更改"), Tr.tr("现在使用：%1").arg(newSourceName), "mic");
+            Toaster.toast(Tr.tr("Audio input changed"), Tr.tr("Now using: %1").arg(newSourceName), "mic");
 
         previousSourceName = newSourceName;
     }
@@ -342,8 +342,8 @@ Singleton {
     // lazily-loaded singleton is created, so onValuesChanged would never fire.
     Component.onCompleted: {
         refreshNodes();
-        previousSinkName = sink?.description || sink?.name || Tr.trCtx("未知设备", "unknown audio device");
-        previousSourceName = source?.description || source?.name || Tr.trCtx("未知设备", "unknown audio device");
+        previousSinkName = sink?.description || sink?.name || Tr.trCtx("Unknown device", "unknown audio device");
+        previousSourceName = source?.description || source?.name || Tr.trCtx("Unknown device", "unknown audio device");
         Qt.callLater(() => root.feedbackReady = true);
     }
 

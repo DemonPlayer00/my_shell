@@ -72,7 +72,7 @@ Item {
 
         StyledText {
             width: parent.width
-            text: Tr.tr("附加操作")
+            text: Tr.tr("Additional actions")
             font: Tokens.font.body.small
             color: Colours.palette.m3onSurfaceVariant
         }

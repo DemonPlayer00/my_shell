@@ -75,7 +75,7 @@ done`
                 line: line,
                 binary: binary,
                 mime: kind,
-                label: kind === "video" ? Tr.tr("视频") : kind === "image" ? Tr.tr("图片") : kind === "file" ? Tr.tr("文件") : "",
+                label: kind === "video" ? Tr.tr("Video") : kind === "image" ? Tr.tr("Image") : kind === "file" ? Tr.tr("Files") : "",
                 preview: binary ? "" : raw,
                 thumb: binary ? "/tmp/caelestia-clip/thumbs/" + id + ".png" : ""
             });
@@ -182,7 +182,7 @@ done`
 
         StyledText {
             Layout.fillWidth: true
-            text: Tr.tr("剪贴板")
+            text: Tr.tr("Clipboard")
             font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
         }
 
@@ -234,7 +234,7 @@ done`
         Layout.topMargin: Tokens.spacing.small
         Layout.bottomMargin: Tokens.spacing.small
         horizontalAlignment: Text.AlignHCenter
-        text: root.loading ? Tr.tr("加载中…") : Tr.tr("剪贴板为空")
+        text: root.loading ? Tr.tr("Loading…") : Tr.tr("Clipboard is empty")
         color: Colours.palette.m3onSurfaceVariant
         font: Tokens.font.body.small
     }

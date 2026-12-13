@@ -29,7 +29,7 @@ PageBase {
             text: "QQ Music"
         },
         MenuItem {
-            text: "酷我"
+            text: "Kuwo"
         }
     ]
 

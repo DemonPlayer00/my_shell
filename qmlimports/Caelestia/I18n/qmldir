@@ -1,3 +1,0 @@
-module Caelestia.I18n
-singleton Tr 254.0 Tr.qml
-singleton Units 254.0 Units.qml

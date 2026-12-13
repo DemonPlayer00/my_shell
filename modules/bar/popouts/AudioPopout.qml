@@ -35,7 +35,7 @@ Item {
         spacing: Tokens.spacing.medium
 
         StyledText {
-            text: Tr.trCtx("输出装置", "audio output device")
+            text: Tr.trCtx("Output device", "audio output device")
             font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
         }
 
@@ -57,7 +57,7 @@ Item {
 
         StyledText {
             Layout.topMargin: Tokens.spacing.medium
-            text: Tr.tr("设备音量")
+            text: Tr.tr("Device volume")
             font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
         }
 
@@ -108,7 +108,7 @@ Item {
 
         StyledText {
             Layout.topMargin: Tokens.spacing.medium
-            text: Tr.trCtx("输入设备", "audio input device")
+            text: Tr.trCtx("Input device", "audio input device")
             font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
         }
 
@@ -128,7 +128,7 @@ Item {
 
         StyledText {
             Layout.topMargin: Tokens.spacing.medium
-            text: Audio.muted ? Tr.tr("音量（静音）") : Tr.tr("音量 (%1%)").arg(Math.round(Audio.volume * 100))
+            text: Audio.muted ? Tr.tr("Volume (muted)") : Tr.tr("Volume (%1%)").arg(Math.round(Audio.volume * 100))
             font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
         }
 
@@ -159,7 +159,7 @@ Item {
             inactiveColour: Colours.palette.m3primaryContainer
             inactiveOnColour: Colours.palette.m3onPrimaryContainer
             verticalPadding: Tokens.padding.extraSmall
-            text: Tr.tr("打开设置")
+            text: Tr.tr("Open settings")
             icon: "settings"
 
             onClicked: root.popouts.detachRequested("audio")

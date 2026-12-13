@@ -40,7 +40,7 @@ Item {
         spacing: Tokens.spacing.small
 
         SectionHeader {
-            text: Tr.tr("扬声器")
+            text: Tr.tr("Speakers")
         }
 
         Repeater {
@@ -61,7 +61,7 @@ Item {
 
         SectionHeader {
             visible: root.showMicrophone && Audio.sources.length > 0
-            text: Tr.tr("麦克风")
+            text: Tr.tr("Microphone")
         }
 
         Repeater {
@@ -84,7 +84,7 @@ Item {
 
         SectionHeader {
             visible: Config.osd.enableBrightness
-            text: Tr.tr("背光")
+            text: Tr.tr("Backlight")
         }
 
         RowLayout {
@@ -106,7 +106,7 @@ Item {
 
             StyledText {
                 Layout.fillWidth: true
-                text: root.monitor?.modelData.name ?? Tr.tr("内置屏幕")
+                text: root.monitor?.modelData.name ?? Tr.tr("Built-in display")
                 elide: Text.ElideRight
                 font: Tokens.font.body.small
                 color: Colours.palette.m3onSurface
