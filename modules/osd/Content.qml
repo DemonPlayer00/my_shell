@@ -92,6 +92,18 @@ Item {
             Layout.fillWidth: true
             spacing: Tokens.spacing.small
 
+            // 整行滚轮：按 brightnessIncrement 调节背光
+            WheelHandler {
+                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+
+                onWheel: event => {
+                    const step = GlobalConfig.services.brightnessIncrement;
+                    const current = root.monitor?.brightness ?? root.brightness;
+                    const next = Math.max(0, Math.min(1, current + (event.angleDelta.y > 0 ? step : -step)));
+                    root.monitor?.setBrightness(next);
+                }
+            }
+
             Item {
                 implicitWidth: root.indicatorSize
                 implicitHeight: root.indicatorSize
@@ -120,19 +132,6 @@ Item {
                 icon: `brightness_${(Math.round(value * 6) + 1)}`
                 value: root.brightness
                 onMoved: root.monitor?.setBrightness(value)
-
-                WheelHandler {
-                    acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-
-                    onWheel: event => {
-                        // 读 monitor 的实时值：外部（如 brightnessctl）改过亮度时，
-                        // OSD 缓存的 root.brightness 可能滞后
-                        const step = GlobalConfig.services.brightnessIncrement;
-                        const current = root.monitor?.brightness ?? root.brightness;
-                        const next = Math.max(0, Math.min(1, current + (event.angleDelta.y > 0 ? step : -step)));
-                        root.monitor?.setBrightness(next);
-                    }
-                }
             }
         }
     }
@@ -169,6 +168,18 @@ Item {
 
         Layout.fillWidth: true
         spacing: Tokens.spacing.small
+
+        // 整行滚轮：按 audioIncrement 调节该行设备音量
+        WheelHandler {
+            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+
+            onWheel: event => {
+                const step = GlobalConfig.services.audioIncrement;
+                const max = GlobalConfig.services.maxVolume;
+                const current = row.node.audio?.volume ?? 0;
+                row.volumeMoved(Math.max(0, Math.min(max, current + (event.angleDelta.y > 0 ? step : -step))));
+            }
+        }
 
         function randomiseShape(): void {
             indicatorShape = shapeList[Math.floor(Math.random() * shapeList.length)];
@@ -253,17 +264,6 @@ Item {
             onMoved: row.volumeMoved(value)
             onMiddleClicked: row.muteRequested()
             onKnobClicked: row.muteRequested()
-
-            WheelHandler {
-                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-
-                onWheel: event => {
-                    const step = GlobalConfig.services.audioIncrement;
-                    const max = GlobalConfig.services.maxVolume;
-                    const current = row.node.audio?.volume ?? 0;
-                    row.volumeMoved(Math.max(0, Math.min(max, current + (event.angleDelta.y > 0 ? step : -step))));
-                }
-            }
         }
     }
 
