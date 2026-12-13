@@ -41,6 +41,17 @@
 - 左侧 bar 的滚轮监听已移除（原按上下半屏调音量/背光，并含 workspace 滚动）；
   `bar.scrollActions` 配置项保留但不再生效。
 
+## 音量与静音
+
+- 调节音量**不会**解除静音：`setNodeVolume` 不再写 `muted = false`，
+  静音设备调音量后仍保持 `[MUTED]`。
+- 提示音只在目标真正可听时播放（未静音且音量 > 0）；`playFeedback` 统一做该检查。
+- 虚拟 sink（`virtual_*`，如 All sinks）：
+  - 调节音量/静音都不再借默认输出发提示音；
+  - 目标音量为 0 或静音时完全跳过反馈；
+  - 静音动作本身不发声（原逻辑会在静音时播一声）。
+- 应用流（`setStreamVolume`）保持原行为（调应用音量会取消该流的静音）。
+
 ## 主要功能补丁
 
 - `modules/osd/Content.qml` – speaker/microphone device lists, per-device volume,
