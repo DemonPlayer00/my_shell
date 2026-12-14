@@ -186,12 +186,12 @@ Item {
         }
 
         onSelectedChanged: {
-            if (selected && !isInput)
+            if (selected)
                 randomiseShape();
         }
 
         Component.onCompleted: {
-            if (selected && !isInput)
+            if (selected)
                 randomiseShape();
         }
 
