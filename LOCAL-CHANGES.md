@@ -62,6 +62,7 @@
 - `components/controls/FilledSlider.qml` – custom horizontal slider
 - `modules/lock/*` – static blurred screenshot as the lock background
 - `plugin/src/Caelestia/Services/lyrics.cpp` – QQ/Kuwo lyric fallbacks
+- OSD 选中指示：扬声器与麦克风选中时都从随机 M3 形状列表取形（未选中为圆点）
 - misc. bar / dashboard / window-info tweaks
 
 ## 部署
